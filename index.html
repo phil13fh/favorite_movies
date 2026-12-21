@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Favorite movies</title>
+<meta name="claude:search" content="A personal movie collection shown as a video store shelf. Every movie is a VHS tape spine, coloured by genre and as thick as the movie is long. Sort by rating, year, length or any single score, filter by genre or decade, search, and open a tape to see its nine category scores. Also has a plain list view.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Bowlby+One&display=swap">
+<style>
+:root{color-scheme:dark;--wall:#0d4a4f;--deep:#083237;--ink:#fdf3dc;--soft:#b9d3cf;--wood:#e3b878;--edge:#a8733a;--hot:#ff6b4a;--h:224px;--gap:46px;--gutter:max(16px,min(5vw,calc((100vw - 1240px)/2)))}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--wall)}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+header{padding:clamp(24px,4vw,44px) var(--gutter) 20px}
+h1{font:400 clamp(32px,5.4vw,52px)/1.05 "Bowlby One",Impact,sans-serif;margin:0 0 10px}
+header p{margin:0;color:var(--soft);font-size:17px;max-width:70ch}
+header b{color:var(--ink);font-weight:600}
+nav{background:var(--deep);padding:14px var(--gutter)}
+.tools{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr)) auto;gap:10px;align-items:end}
+label{display:block;font-size:14px;color:var(--soft)}
+label input,label select{display:block;width:100%;height:44px;margin-top:3px;padding:0 12px;border:1px solid #3d7377;border-radius:6px;background:var(--wall);color:var(--ink);font-size:16px}
+::placeholder{color:#9fbfbb}
+.seg{display:flex;border:1px solid #3d7377;border-radius:6px;overflow:hidden;height:44px}
+.seg button{border:0;background:none;padding:0 16px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--deep);font-weight:600}
+#genres{display:flex;gap:8px;overflow-x:auto;margin:12px calc(-1*var(--gutter)) 0;padding:3px var(--gutter);scrollbar-width:thin}
+#genres button{flex:none;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border:1px solid #3d7377;border-radius:6px;background:none}
+#genres button[aria-pressed=true]{background:var(--ink);color:var(--deep);font-weight:600}
+#genres i{width:10px;height:24px;border-radius:2px}
+#genres small{font-size:14px;opacity:.75}
+main{padding:20px var(--gutter) 56px;min-height:60vh}
+.count{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:0 0 14px;color:var(--soft);min-height:44px}
+.link{border:0;background:none;padding:10px 0;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+section h2{display:flex;align-items:baseline;gap:12px;margin:0 0 14px;font:700 26px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
+section h2 span{font:500 15px/1.2 Barlow,system-ui,sans-serif;color:var(--soft)}
+.shelf{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 3px;padding:0 10px;margin-bottom:6px;
+ background:repeating-linear-gradient(#083237 0,#0a3d42 var(--h),var(--wood) var(--h),var(--wood) calc(var(--h) + 11px),var(--edge) calc(var(--h) + 11px),var(--edge) calc(var(--h) + 16px),var(--wall) calc(var(--h) + 16px),var(--wall) calc(var(--h) + var(--gap)))}
+.tape{position:relative;flex:none;height:calc(var(--h) - 14px);margin:14px 0 var(--gap);padding:0;border:0;border-radius:3px 3px 1px 1px;background:var(--c);color:var(--t);
+ box-shadow:inset 3px 0 0 #ffffff3d,inset -4px 0 0 #0000003a;display:flex;flex-direction:column;align-items:center;transition:transform .16s}
+.tape:hover,.tape:focus-visible{transform:translateY(-12px);z-index:2}
+.tape b{width:100%;padding:5px 0 4px;background:#fdf3dc;color:#1c1c1c;font:700 16px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;text-align:center;border-radius:3px 3px 0 0;box-shadow:inset -4px 0 0 #0000001f}
+.tape span{flex:1;writing-mode:vertical-rl;max-height:calc(100% - 52px);padding:8px 0 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:start;font:600 17px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.tape span.two{white-space:normal;font-size:15px;line-height:1.02}
+.tape small{padding:0 0 6px;font:600 13px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+table{width:100%;border-collapse:collapse;margin-bottom:28px}
+th{font-size:14px;font-weight:500;color:var(--soft);text-align:end;padding:6px 8px}
+td{border-top:1px solid #2c666a;padding:6px 8px;text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:start;padding-inline-start:0;white-space:normal}
+td button{border:0;border-inline-start:8px solid var(--c);background:none;text-align:start;padding:3px 0 3px 12px;font-weight:600;min-height:44px}
+td button small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+td.r{font:700 20px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+#msg{max-width:60ch;padding:32px 0;font-size:18px}
+footer{background:var(--deep);padding:20px var(--gutter) 28px;color:var(--soft);font-size:15px}
+footer p{margin:0;max-width:75ch}
+dialog{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:8px;background:var(--ink);color:#1c2a2b;overflow:auto}
+dialog::backdrop{background:#041c1fcc}
+.box{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.face{background:var(--c);color:var(--t);padding:26px 22px;display:flex;flex-direction:column;gap:14px;min-height:430px;box-shadow:inset 8px 0 0 #ffffff33,inset -8px 0 0 #00000022}
+.face h2{margin:0;font:400 clamp(24px,4vw,32px)/1.08 "Bowlby One",Impact,sans-serif;overflow-wrap:break-word}
+.face p{margin:0;font-weight:500}
+.face strong{margin-top:auto;font:400 72px/1 "Bowlby One",Impact,sans-serif}
+.face strong small{display:block;font:500 16px/1.4 Barlow,system-ui,sans-serif}
+.info{padding:16px 22px 20px}
+.bar{display:flex;justify-content:flex-end;gap:4px}
+.bar button{height:44px;padding:0 12px;border:0;border-radius:6px;background:none;color:#1c2a2b;font-weight:600}
+.bar button:hover{background:#0d4a4f1f}
+.bar button:disabled{opacity:.35;cursor:default}
+dl{margin:8px 0 0}
+dl div{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:2px 10px;padding:5px 0}
+dt{font-size:15px}dt small{color:#58696a;font-size:14px}
+dd{margin:0;text-align:end;font-weight:600;font-variant-numeric:tabular-nums}
+dl i{grid-column:1/-1;height:8px;border-radius:2px;background:#d9d2bf;overflow:hidden}
+dl i::before{content:"";display:block;height:100%;width:var(--w);background:#0d4a4f}
+@media(max-width:760px){.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools label:first-child{grid-column:1/-1}.seg{grid-column:1/-1}.seg button{flex:1}:root{--gap:40px}}
+@media(max-width:560px){.box{grid-template-columns:minmax(0,1fr)}.face{min-height:0}.face strong{font-size:52px}th,td{padding-inline:5px}}
+@media(prefers-reduced-motion:reduce){.tape{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Favorite movies</h1>
+<p id="intro">Loading the list…</p>
+</header>
+<nav aria-label="Sort and filter">
+<div class="tools">
+<label>Search<input id="q" type="search" placeholder="Title or genre" autocomplete="off"></label>
+<label>Arrange by<select id="sort"></select></label>
+<label>Decade<select id="decade"></select></label>
+<div class="seg" role="group" aria-label="View"><button id="v-shelf" aria-pressed="true">Shelf</button><button id="v-list" aria-pressed="false">List</button></div>
+</div>
+<div id="genres" role="group" aria-label="Genre"></div>
+</nav>
+<main>
+<p class="count"><span id="n" aria-live="polite"></span><button class="link" id="reset" hidden>Clear filters</button></p>
+<div id="out"></div>
+<p id="msg" hidden></p>
+</main>
+<footer><p>Each rating is a weighted average of nine scores out of 10. A thicker tape is a longer movie. <span id="when"></span></p></footer>
+<dialog id="dlg" aria-labelledby="d-title"></dialog>
+
+<script>
+{
+// The workbook this page reads. Keep it next to index.html.
+const WORKBOOK = 'movies.xlsx';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+/* ---------- Reading the .xlsx (a zip of XML files) ---------- */
+async function unzip(buf) {
+  const v = new DataView(buf), dec = new TextDecoder();
+  let e = buf.byteLength - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('not an .xlsx file');
+  const files = {};
+  let p = v.getUint32(e + 16, true);
+  for (let i = v.getUint16(e + 10, true); i > 0; i--) {
+    const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true);
+    const nameLen = v.getUint16(p + 28, true), at = v.getUint32(p + 42, true);
+    const name = dec.decode(new Uint8Array(buf, p + 46, nameLen));
+    files[name] = async () => {
+      const start = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true);
+      const raw = new Blob([new Uint8Array(buf, start, size)]);
+      const s = method ? raw.stream().pipeThrough(new DecompressionStream('deflate-raw')) : raw.stream();
+      return new DOMParser().parseFromString(await new Response(s).text(), 'text/xml');
+    };
+    p += 46 + nameLen + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  return files;
+}
+const tags = (n, t) => [...n.getElementsByTagNameNS('*', t)];
+const textOf = n => tags(n, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('');
+const column = ref => [...ref.replace(/\d+/g, '')].reduce((a, c) => a * 26 + c.charCodeAt(0) - 64, 0) - 1;
+
+async function readWorkbook(buf) {
+  const z = await unzip(buf);
+  const strings = z['xl/sharedStrings.xml'] ? tags(await z['xl/sharedStrings.xml'](), 'si').map(textOf) : [];
+  const rels = Object.fromEntries(tags(await z['xl/_rels/workbook.xml.rels'](), 'Relationship').map(r => [r.getAttribute('Id'), r.getAttribute('Target')]));
+  const sheets = {};
+  for (const s of tags(await z['xl/workbook.xml'](), 'sheet')) {
+    const id = [...s.attributes].find(a => a.localName === 'id').value;
+    const path = rels[id].startsWith('/') ? rels[id].slice(1) : 'xl/' + rels[id];
+    if (!z[path]) continue;
+    sheets[s.getAttribute('name')] = tags(await z[path](), 'row').map(r => {
+      const row = [];
+      tags(r, 'c').forEach((c, i) => {
+        const t = c.getAttribute('t'), val = tags(c, 'v')[0]?.textContent;
+        const ref = c.getAttribute('r');
+        row[ref ? column(ref) : i] = t === 'inlineStr' ? textOf(c) : val == null || val === '' || t === 'e' ? null : t === 's' ? strings[+val] : t === 'str' ? val : +val;
+      });
+      return Array.from(row, x => x ?? null);
+    });
+  }
+  const core = z['docProps/core.xml'] && tags(await z['docProps/core.xml'](), 'modified')[0]?.textContent;
+  return { sheets, modified: core || null };
+}
+
+/* ---------- Turning the tabs into movies ---------- */
+function records(rows, tab) {
+  if (!rows) throw new Error(`the workbook has no "${tab}" tab`);
+  const h = rows.findIndex(r => r.some(c => String(c).trim() === 'Title'));
+  if (h < 0) throw new Error(`the "${tab}" tab has no Title column`);
+  const head = rows[h].map(c => String(c ?? '').trim());
+  return rows.slice(h + 1).map(r => Object.fromEntries(head.map((k, i) => [k, r[i] ?? null]))).filter(r => String(r.Title ?? '').trim());
+}
+const key = t => String(t).trim().toLowerCase();
+const num = x => typeof x === 'number' && isFinite(x) ? x : null;
+const str = x => String(x ?? '').trim();
+
+function build({ sheets }) {
+  const ratings = records(sheets.Rating, 'Rating'), list = records(sheets['Movie List'], 'Movie List');
+  const weights = (sheets['Rating Calculations'] || []).filter(r => num(r[1]) && str(r[0]) in (ratings[0] || {})).map(r => [str(r[0]), r[1]]);
+  if (!weights.length) throw new Error('the weights on "Rating Calculations" don\'t match the score columns');
+  const scores = new Map(ratings.map(r => [key(r.Title), r]));
+  const known = new Set(list.map(m => key(m.Title)));
+  const rows = [...list, ...ratings.filter(r => !known.has(key(r.Title))).map(r => ({ Title: r.Title }))];
+  const movies = rows.map(m => {
+    const r = scores.get(key(m.Title)) || {};
+    // Same rule as the workbook: a blank score is skipped and the other weights scale up.
+    const used = weights.filter(([k]) => num(r[k]) !== null);
+    const total = used.reduce((a, [, w]) => a + w, 0);
+    return {
+      title: str(m.Title), genre: str(m.Genre), genre2: str(m['2nd Genre']),
+      min: num(m['Length (min)']), year: num(m.Year),
+      rating: total ? used.reduce((a, [k, w]) => a + w * r[k], 0) / total : null,
+      s: Object.fromEntries(weights.map(([k]) => [k, num(r[k])]))
+    };
+  });
+  return { movies, weights };
+}
+
+/* ---------- Look ---------- */
+const COLORS = { Drama: '#8f1d2c', Comedy: '#f2b632', Horror: '#1d1d22', 'Sci-Fi': '#2f7fd0', Crime: '#5b6470', Thriller: '#d9481f', Action: '#e8e2d0', Adventure: '#3f8f4f', Musical: '#e88aa8', Western: '#a9632b', Mystery: '#5a3a86', Fantasy: '#79c4b8', Biography: '#c9a27a', Romance: '#d13d6b', Sports: '#1f5fa8' };
+const SPARE = ['#b8c14a', '#7a4a35', '#8fb4dc', '#c26a9e', '#4c5a2a', '#e59a6a'];
+const colorOf = g => COLORS[g] || (g ? SPARE[[...g].reduce((a, c) => a + c.charCodeAt(0), 0) % SPARE.length] : '#9aa5a6');
+const inkOn = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return r * .299 + g * .587 + b * .114 > 140 ? '#1c1c1c' : '#fff'; };
+const paint = m => { const c = colorOf(m.genre); return `--c:${c};--t:${inkOn(c)}`; };
+const f1 = x => x == null ? '–' : (Math.round((x + 1e-9) * 10) / 10).toFixed(1);
+const plural = n => `${n} movie${n === 1 ? '' : 's'}`;
+const bare = t => t.replace(/^(the|a|an)\s+/i, '').replace(/^[^a-z0-9]+/i, '');
+
+/* ---------- State ---------- */
+let movies = [], weights = [], shown = [], genre = '', view = 'shelf';
+const store = { get: () => { try { return JSON.parse(localStorage.getItem('movie-shelf')) || {}; } catch { return {}; } }, set: o => { try { localStorage.setItem('movie-shelf', JSON.stringify(o)); } catch {} } };
+
+const PER_SHELF = 25;
+const place = (i, n) => { const a = Math.floor(i / PER_SHELF) * PER_SHELF, b = Math.min(a + PER_SHELF, n); return a ? a + 1 === b ? `Number ${b}` : `${a + 1} to ${b}` : `Top ${b}`; };
+const LEN = [[90, 'Under 90 minutes'], [120, '90 minutes to 2 hours'], [150, '2 to 2½ hours'], [Infinity, 'Over 2½ hours']];
+const byRating = (a, b) => (b.rating ?? -1) - (a.rating ?? -1) || a.title.localeCompare(b.title);
+function plan(s) {
+  if (s === 'title') return { val: m => bare(m.title), cmp: (a, b) => bare(a.title).localeCompare(bare(b.title), 'en', { numeric: true }), group: m => { const c = bare(m.title)[0]?.toUpperCase() || '0'; return c < 'A' ? '0 to 9' : c < 'G' ? 'A to F' : c < 'N' ? 'G to M' : c < 'T' ? 'N to S' : 'T to Z'; } };
+  if (s === 'year') return { cmp: (a, b) => (b.year ?? -1) - (a.year ?? -1) || byRating(a, b), group: m => m.year ? `${Math.floor(m.year / 10) * 10}s` : 'No year yet' };
+  if (s === 'length') return { cmp: (a, b) => (b.min ?? -1) - (a.min ?? -1) || byRating(a, b), group: m => m.min ? LEN.find(l => m.min < l[0] || l[0] === Infinity)[1] : 'No length yet' };
+  if (s === 'genre') { const n = {}; movies.forEach(m => n[m.genre] = (n[m.genre] || 0) + 1); return { cmp: (a, b) => n[b.genre] - n[a.genre] || a.genre.localeCompare(b.genre) || byRating(a, b), group: m => m.genre || 'No genre yet' }; }
+  const get = s === 'rating' ? m => m.rating : m => m.s[s.slice(2)];
+  return { get, cmp: (a, b) => (get(b) ?? -1) - (get(a) ?? -1) || byRating(a, b), group: (m, i, n) => get(m) == null ? 'Not scored yet' : place(i, n) };
+}
+
+/* ---------- Drawing ---------- */
+function tape(m, i, get) {
+  const w = Math.round(Math.min(58, Math.max(28, 28 + ((m.min ?? 110) - 80) * .26)));
+  const x = get ? get(m) : m.rating;
+  return `<button class="tape" data-i="${i}" style="${paint(m)};width:${w}px" title="${esc(m.title)}" aria-label="${esc(m.title)}, ${m.year ?? 'year unknown'}, ${x == null ? 'not scored' : f1(x)}"><b>${f1(x)}</b><span class="${m.title.length > 21 ? 'two' : ''}">${esc(m.title)}</span><small>${m.year ?? ''}</small></button>`;
+}
+const meta = m => [m.genre, m.genre2].filter(Boolean).join(', ');
+function row(m, i, get) {
+  return `<tr><td><button data-i="${i}" style="${paint(m)}">${esc(m.title)}<small>${esc(meta(m))}</small></button></td><td>${m.year ?? ''}</td><td>${m.min ? m.min + ' min' : ''}</td><td class="r">${f1(get ? get(m) : m.rating)}</td></tr>`;
+}
+function draw() {
+  const q = key($('q').value), dec = $('decade').value, s = $('sort').value, p = plan(s);
+  shown = movies.filter(m => (!genre || m.genre === genre || m.genre2 === genre) && (!dec || m.year && Math.floor(m.year / 10) * 10 === +dec) && (!q || key(`${m.title} ${m.genre} ${m.genre2}`).includes(q))).sort(p.cmp);
+  const groups = [], scored = p.get ? shown.filter(m => p.get(m) != null).length : 0;
+  const range = items => { const a = p.get && p.get(items[0][0]); return a == null ? '' : `, ${f1(a)} to ${f1(p.get(items.at(-1)[0]))}`; };
+  shown.forEach((m, i) => { const g = p.group(m, i, scored); if (groups.at(-1)?.g !== g) groups.push({ g, items: [] }); groups.at(-1).items.push([m, i]); });
+  const label = s.startsWith('c:') ? s.slice(2) : 'Rating';
+  $('out').innerHTML = groups.map(({ g, items }) => `<section><h2>${esc(g)} <span>${p.get && range(items) ? 'scored ' + range(items).slice(2) : plural(items.length)}</span></h2>${view === 'shelf'
+    ? `<div class="shelf">${items.map(([m, i]) => tape(m, i, p.get)).join('')}</div>`
+    : `<table><thead><tr><th>Movie</th><th>Year</th><th>Length</th><th>${esc(label)}</th></tr></thead><tbody>${items.map(([m, i]) => row(m, i, p.get)).join('')}</tbody></table>`}</section>`).join('');
+  const filtered = genre || dec || q;
+  $('n').textContent = shown.length ? filtered ? `${shown.length} of ${plural(movies.length)}` : `All ${plural(movies.length)}` : 'No movies match.';
+  $('reset').hidden = !filtered;
+  document.querySelectorAll('#genres button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === genre));
+  $('v-shelf').setAttribute('aria-pressed', view === 'shelf');
+  $('v-list').setAttribute('aria-pressed', view === 'list');
+  store.set({ sort: s, view });
+}
+function open(i) {
+  const m = shown[i], total = weights.reduce((a, [, w]) => a + w, 0);
+  $('dlg').innerHTML = `<div class="box"><div class="face" style="${paint(m)}"><h2 id="d-title">${esc(m.title)}</h2><p>${[m.year, m.min && m.min + ' min'].filter(Boolean).join(', ')}<br>${esc(meta(m))}</p><strong>${f1(m.rating)}<small>${m.rating == null ? 'Not scored yet' : `Number ${movies.filter(x => (x.rating ?? -1) > m.rating + 1e-9).length + 1} of ${movies.filter(x => x.rating != null).length}`}</small></strong></div>
+  <div class="info"><div class="bar"><button data-go="${i - 1}" ${i ? '' : 'disabled'}>Previous</button><button data-go="${i + 1}" ${i < shown.length - 1 ? '' : 'disabled'}>Next</button><button data-close>Close</button></div>
+  <dl>${weights.map(([k, w]) => `<div><dt>${esc(k)} <small>counts ${Math.round(w / total * 100)}%</small></dt><dd>${m.s[k] ?? '–'}</dd><i style="--w:${(m.s[k] ?? 0) * 10}%"></i></div>`).join('')}</dl></div></div>`;
+  if (!$('dlg').open) $('dlg').showModal();
+}
+
+function start(book) {
+  ({ movies, weights } = build(book));
+  const top = [...movies].sort(byRating)[0], hours = Math.round(movies.reduce((a, m) => a + (m.min || 0), 0) / 60);
+  $('intro').innerHTML = top ? `<b>${plural(movies.length)}</b>, about ${hours} hours of watching. <b>${esc(top.title)}</b> is on top with ${f1(top.rating)}.` : 'The list is empty.';
+  if (book.modified) $('when').textContent = `List last changed ${new Date(book.modified).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}.`;
+  $('sort').innerHTML = [['rating', 'Rating'], ['title', 'Title'], ['year', 'Year'], ['length', 'Length'], ['genre', 'Genre']].map(([v, t]) => `<option value="${v}">${t}</option>`).join('') + `<optgroup label="One score">${weights.map(([k]) => `<option value="${esc('c:' + k)}">${esc(k)}</option>`).join('')}</optgroup>`;
+  const saved = store.get();
+  if ([...$('sort').options].some(o => o.value === saved.sort)) $('sort').value = saved.sort;
+  if (saved.view === 'list') view = 'list';
+  $('decade').innerHTML = '<option value="">All</option>' + [...new Set(movies.filter(m => m.year).map(m => Math.floor(m.year / 10) * 10))].sort((a, b) => b - a).map(d => `<option value="${d}">${d}s</option>`).join('');
+  const n = {}, main = new Set(movies.map(m => m.genre));
+  movies.forEach(m => new Set([m.genre, m.genre2]).forEach(g => g && (n[g] = (n[g] || 0) + 1)));
+  $('genres').innerHTML = Object.keys(n).sort((a, b) => main.has(b) - main.has(a) || n[b] - n[a]).map(g => `<button data-g="${esc(g)}">${main.has(g) ? `<i style="background:${colorOf(g)}"></i>` : ''}${esc(g)} <small>${n[g]}</small></button>`).join('');
+  draw();
+}
+
+$('q').addEventListener('input', draw);
+$('sort').addEventListener('change', draw);
+$('decade').addEventListener('change', draw);
+$('v-shelf').addEventListener('click', () => { view = 'shelf'; draw(); });
+$('v-list').addEventListener('click', () => { view = 'list'; draw(); });
+$('genres').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { genre = genre === b.dataset.g ? '' : b.dataset.g; draw(); } });
+$('reset').addEventListener('click', () => { genre = ''; $('q').value = ''; $('decade').value = ''; draw(); $('q').focus(); });
+$('out').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) open(+b.dataset.i); });
+$('dlg').addEventListener('click', e => {
+  const go = e.target.closest('[data-go]');
+  if (go) { const back = +go.dataset.go; const dir = go.textContent; open(back); [...$('dlg').querySelectorAll('[data-go]')].find(b => b.textContent === dir && !b.disabled)?.focus(); }
+  else if (e.target === $('dlg') || e.target.closest('[data-close]')) $('dlg').close();
+});
+$('dlg').addEventListener('keydown', e => { const n = { ArrowLeft: 0, ArrowRight: 1 }[e.key]; if (n != null) $('dlg').querySelectorAll('[data-go]')[n].click(); });
+
+(async () => {
+  try {
+    const snap = $('snapshot');
+    if (snap) return start(JSON.parse(snap.textContent));
+    const r = await fetch(WORKBOOK, { cache: 'no-cache' });
+    if (!r.ok) throw new Error(`${WORKBOOK} could not be downloaded (${r.status})`);
+    start(await readWorkbook(await r.arrayBuffer()));
+  } catch (err) {
+    console.error(err);
+    $('intro').textContent = 'The list could not be loaded.';
+    $('msg').hidden = false;
+    $('msg').textContent = `What went wrong: ${err.message}. Reload the page to try again.`;
+  }
+})();
+}
+</script>
+</body>
+</html>

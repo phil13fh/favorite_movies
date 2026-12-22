@@ -37,14 +37,15 @@ main{background:var(--room);padding:20px var(--gutter) 56px;min-height:60vh}
 .link{border:0;background:none;padding:10px 0;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 section h2{display:flex;align-items:baseline;gap:12px;margin:0 0 14px;font:700 26px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
 section h2 span{font:500 15px/1.2 Barlow,system-ui,sans-serif;color:var(--soft)}
-#out.stack{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(40px,6vw,90px);align-items:start}
+#out.stack{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(84px,9vw,124px);align-items:start}
 .pile h2{margin:22px 0 10px}.pile section:first-child h2{margin-top:0}
 .dvd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;width:100%;height:32px;margin:0 0 1px;padding:0;border:0;border-inline:5px solid #15181a;border-bottom:3px solid #15181a;border-radius:2px;background:linear-gradient(#ffffff4d 0,#ffffff14 22%,#0000 60%,#00000038),var(--c);color:var(--t);text-align:start;font:600 18px/1 "Barlow Condensed","Arial Narrow",sans-serif;transform:translateX(var(--x));transition:transform .25s}
 .dvd b{align-self:stretch;display:grid;place-items:center;width:2.3em;background:#fdf3dc;color:#1c1c1c;font-weight:700}
 .dvd span{padding:0 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
 .dvd small{padding-right:8px;font-size:15px}
 .dvd:hover{transform:translateX(calc(var(--x) + 10px))}
-.dvd.sel{transform:translateX(var(--pull,34px));box-shadow:0 0 0 2px var(--ink);position:relative;z-index:3}
+.dvd.sel{transform:translateX(var(--pull,16px));box-shadow:0 0 0 2px var(--ink);position:relative;z-index:3}
+.camera{position:absolute;left:calc(100% + 3px);top:50%;width:48px;height:48px;margin-top:-24px;overflow:visible;pointer-events:none}
 .table{height:26px;margin:0 -14px;border-radius:2px;background:linear-gradient(#8a5a30,#5f3b1d)}
 #beam{position:fixed;inset:0;width:100vw;height:100%;pointer-events:none;z-index:4;opacity:0;transition:opacity .35s}
 #beam.on{opacity:1}
@@ -106,7 +107,7 @@ dt{font-size:15px}dt small{color:#58696a;font-size:14px}
 dd{margin:0;text-align:end;font-weight:600;font-variant-numeric:tabular-nums}
 dl i{grid-column:1/-1;height:8px;border-radius:2px;background:#d9d2bf;overflow:hidden}
 dl i::before{content:"";display:block;height:100%;width:var(--w);background:#0d4a4f}
-@media(max-width:760px){.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools label:first-child{grid-column:1/-1}.seg{grid-column:1/-1}.seg button{flex:1}#out.stack{grid-template-columns:minmax(0,1fr);gap:16px}.screen{order:-1;top:0;padding-top:6px;background:var(--room)}.pile{--pull:10px;padding-right:10px}#beam.on{opacity:.6}}
+@media(max-width:760px){.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools label:first-child{grid-column:1/-1}.seg{grid-column:1/-1}.seg button{flex:1}#out.stack{grid-template-columns:minmax(0,1fr);gap:16px}.screen{order:-1;top:0;padding-top:6px;background:var(--room)}.pile{--pull:10px;padding-right:10px}.camera{left:auto;right:2px}.dvd.sel small{margin-right:46px}#beam.on{opacity:.6}}
 @media(max-width:560px){.box{grid-template-columns:minmax(0,1fr)}.face{min-height:0}.face strong{font-size:52px}th,td{padding-inline:5px}}
 @media(prefers-reduced-motion:reduce){.dvd,#beam{transition:none}.film.start{animation:none}}
 </style>
@@ -298,14 +299,17 @@ function details(m) {
 }
 
 /* ---------- The screen beside the stack ---------- */
+// Drawn facing right, with the lens on the middle line so it can turn towards the screen.
+const CAMERA = `<svg class="camera" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#15181a" stroke-width="2" stroke-linejoin="round"><circle cx="10" cy="9" r="7.5" fill="#c9d0d0"/><circle cx="25" cy="9" r="7.5" fill="#c9d0d0"/><path d="M32 20 45 14v16l-13-6z" fill="#8e9999"/><rect x="3" y="15" width="30" height="18" rx="3" fill="#fdf3dc"/></g><circle cx="10" cy="9" r="2.5" fill="#15181a"/><circle cx="25" cy="9" r="2.5" fill="#15181a"/><circle cx="11" cy="24" r="3" fill="#ff6b4a"/><path d="M45 14v16" stroke="#fff3cf" stroke-width="4" stroke-linecap="round"/></svg>`;
 const phone = matchMedia('(max-width:760px)');
 function aim() {
-  const from = document.querySelector('.dvd.sel'), cloth = document.querySelector('.cloth');
-  if (!from || !cloth) return;
-  // The light leaves the picked DVD and spreads to the two outermost corners of the screen.
-  const a = from.getBoundingClientRect(), b = cloth.getBoundingClientRect();
-  const x = phone.matches ? a.left + a.width / 2 : a.right - 2, y = phone.matches ? a.top + 3 : a.top + a.height / 2;
-  const cx = b.left + b.width / 2, cy = b.top + b.height / 2, mid = Math.atan2(cy - y, cx - x);
+  const camera = document.querySelector('.camera'), cloth = document.querySelector('.cloth');
+  if (!camera || !cloth) return;
+  // The camera turns to face the screen, and its light spreads to the two outermost corners.
+  const a = camera.getBoundingClientRect(), b = cloth.getBoundingClientRect();
+  const mx = a.left + a.width / 2, my = a.top + a.height / 2, cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+  const turn = Math.atan2(cy - my, cx - mx), x = mx + 21 * Math.cos(turn), y = my + 21 * Math.sin(turn), mid = Math.atan2(cy - y, cx - x);
+  camera.style.transform = `rotate(${turn}rad) scaleY(${Math.cos(turn) < 0 ? -1 : 1})`;
   const ends = [[b.left, b.top], [b.right, b.top], [b.left, b.bottom], [b.right, b.bottom]].map(([px, py]) => { const d = Math.atan2(py - y, px - x) - mid; return [Math.atan2(Math.sin(d), Math.cos(d)), px, py]; }).sort((p, q) => p[0] - q[0]);
   $('beam').querySelector('polygon').setAttribute('points', `${x},${y} ${ends[0][1]},${ends[0][2]} ${ends[3][1]},${ends[3][2]}`);
   Object.entries({ x1: x, y1: y, x2: cx, y2: cy }).forEach(([k, n]) => $('light').setAttribute(k, n));
@@ -316,6 +320,8 @@ function project(start) {
   $('beam').classList.toggle('on', !!picked);
   screen.querySelector('.pic').innerHTML = picked ? `<div class="film${start ? ' start' : ''}">${details(picked)}</div>` : '<p class="blank">Pick a DVD to play it here.</p>';
   document.querySelectorAll('.dvd').forEach(d => d.classList.toggle('sel', shown[d.dataset.i] === picked));
+  document.querySelector('.camera')?.remove();
+  document.querySelector('.dvd.sel')?.insertAdjacentHTML('beforeend', CAMERA);
   const until = performance.now() + 400;
   (function follow() { aim(); if (performance.now() < until) requestAnimationFrame(follow); })();
 }

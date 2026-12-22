@@ -1,4 +1,4 @@
-# Favorite movies
+# Felix's Favorite Movies
 
 A stack of DVDs showing my movie list: https://phil13fh.github.io/favorite_movies/
 

@@ -300,7 +300,7 @@ function details(m) {
 
 /* ---------- The screen beside the stack ---------- */
 // Drawn facing right, with the lens on the middle line so it can turn towards the screen.
-const CAMERA = `<svg class="camera" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#15181a" stroke-width="2" stroke-linejoin="round"><circle cx="10" cy="9" r="7.5" fill="#c9d0d0"/><circle cx="25" cy="9" r="7.5" fill="#c9d0d0"/><path d="M32 20 45 14v16l-13-6z" fill="#8e9999"/><rect x="3" y="15" width="30" height="18" rx="3" fill="#fdf3dc"/></g><circle cx="10" cy="9" r="2.5" fill="#15181a"/><circle cx="25" cy="9" r="2.5" fill="#15181a"/><circle cx="11" cy="24" r="3" fill="#ff6b4a"/><path d="M45 14v16" stroke="#fff3cf" stroke-width="4" stroke-linecap="round"/></svg>`;
+const CAMERA = `<svg class="camera" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#15181a" stroke-width="2" stroke-linejoin="round"><circle cx="10" cy="9" r="7.5" fill="#a3abab"/><circle cx="25" cy="9" r="7.5" fill="#a3abab"/><path d="M32 20 45 14v16l-13-6z" fill="#a3abab"/><rect x="3" y="15" width="30" height="18" rx="3" fill="#a3abab"/></g><circle cx="10" cy="9" r="2.5" fill="#15181a"/><circle cx="25" cy="9" r="2.5" fill="#15181a"/><circle cx="11" cy="24" r="3" fill="#e0202b"/><path d="M45 14v16" stroke="#fff3cf" stroke-width="4" stroke-linecap="round"/></svg>`;
 const phone = matchMedia('(max-width:760px)');
 function aim() {
   const camera = document.querySelector('.camera'), cloth = document.querySelector('.cloth');

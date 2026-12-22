@@ -6,19 +6,36 @@ Usage: publish_movies.py WORKBOOK REPO_FOLDER
 Copies the workbook into the repository as movies.xlsx, without the author
 names, folder path and sensitivity label that Excel stores in it, then commits and pushes.
 Does nothing when the website is already up to date.
+
+Also looks up a poster for each movie on The Movie Database (TMDB) and keeps
+the results in posters.json. This needs an API key in tmdb-key.txt, next to the
+workbook. To correct a wrong poster, set that movie's entry in posters.json to
+{"id": <number from the movie's TMDB address>}.
 """
+import datetime
+import difflib
 import fcntl
 import io
+import json
 import re
 import subprocess
 import sys
 import time
+import unicodedata
+import urllib.error
+import urllib.parse
+import urllib.request
 import zipfile
 from pathlib import Path
+from xml.etree import ElementTree
 
 NAME = "movies.xlsx"
 # Parts that can hold a sensitivity label or other custom properties.
 DROP = ("docMetadata/", "docProps/custom.xml")
+POSTERS = "posters.json"
+KEY_FILE = "tmdb-key.txt"
+TMDB = "https://api.themoviedb.org/3"
+RETRY_DAYS, REFRESH_DAYS = 7, 150
 
 
 def clean(data):
@@ -56,6 +73,112 @@ def read_when_saved(path):
     raise SystemExit(f"Could not read {path}")
 
 
+def movie_list(data):
+    """Return (title, year, minutes) for each row of the Movie List tab."""
+    m = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    rid = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        def xml(name):
+            return ElementTree.fromstring(z.read(name))
+
+        def text(node):
+            return "".join(t.text or "" for t in node.findall(f"{m}t") + node.findall(f"{m}r/{m}t"))
+
+        strings = [text(s) for s in xml("xl/sharedStrings.xml")] if "xl/sharedStrings.xml" in z.namelist() else []
+        targets = {r.get("Id"): r.get("Target") for r in xml("xl/_rels/workbook.xml.rels")}
+        sheet = next(s for s in xml("xl/workbook.xml").iter(f"{m}sheet") if s.get("name") == "Movie List")
+        target = targets[sheet.get(rid)]
+        rows = []
+        for row in xml(target[1:] if target.startswith("/") else "xl/" + target).iter(f"{m}row"):
+            cells = {}
+            for c in row.findall(f"{m}c"):
+                value, kind = c.findtext(f"{m}v"), c.get("t")
+                if kind == "s" and value:
+                    value = strings[int(value)]
+                elif kind == "inlineStr":
+                    value = text(c.find(f"{m}is"))
+                cells[re.sub(r"\d", "", c.get("r"))] = value
+            rows.append(cells)
+
+    head = {str(v).strip(): col for col, v in rows[0].items()}
+
+    def number(value):
+        try:
+            return int(float(value))
+        except (TypeError, ValueError):
+            return None
+
+    for row in rows[1:]:
+        title = str(row.get(head["Title"]) or "").strip()
+        if title:
+            yield title, number(row.get(head["Year"])), number(row.get(head["Length (min)"]))
+
+
+def plain(title):
+    """Reduce a title to its letters and digits, so punctuation can't spoil a match."""
+    folded = unicodedata.normalize("NFKD", title.lower()).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]", "", folded.replace("&", "and")) or title.lower()
+
+
+def tmdb(path, key, **query):
+    url = f"{TMDB}{path}?{urllib.parse.urlencode({'api_key': key, **query})}"
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"Accept": "application/json"}), timeout=20) as r:
+        return json.load(r)
+
+
+def find_movie(title, year, minutes, key):
+    """Return (movie, note). The note says why a match deserves a look by a person."""
+    found = {}
+    for y in ([year, year - 1, year + 1] if year else [None]):
+        query = {"query": title, **({"primary_release_year": y} if y else {})}
+        for m in tmdb("/search/movie", key, **query)["results"]:
+            alike = max(difflib.SequenceMatcher(None, plain(title), plain(m.get(k) or "")).ratio() for k in ("title", "original_title"))
+            if alike >= 0.6:
+                found.setdefault(m["id"], (alike, y == year, m.get("popularity") or 0))
+        if any(alike == 1 for alike, _, _ in found.values()):
+            break
+    best = None
+    for movie_id in sorted(found, key=found.get, reverse=True)[:4]:
+        movie = tmdb(f"/movie/{movie_id}", key)
+        gap = abs((movie.get("runtime") or 0) - minutes) if minutes and movie.get("runtime") else None
+        # A close running time confirms the match, which matters for titles such as "It" or "Alone".
+        if gap is not None and gap <= 5:
+            return movie, None if found[movie_id][0] == 1 else f"title is {movie['title']!r}"
+        best = best or (movie, f"{movie['title']!r}, {movie.get('release_date') or 'no date'}: running time {movie.get('runtime') or 'unknown'}, workbook has {minutes}")
+    return best or (None, "nothing found")
+
+
+def update_posters(data, key, known):
+    """Return the poster entries for every movie in the workbook."""
+    today, entries = datetime.date.today(), {}
+    offline = False
+    for title, year, minutes in movie_list(data):
+        name = f"{title.lower()}|{year or ''}"
+        entry = known.get(name)
+        if entry:
+            age = (today - datetime.date.fromisoformat(entry.get("on", "2000-01-01"))).days
+            if offline or age < (REFRESH_DAYS if entry.get("poster") else RETRY_DAYS):
+                entries[name] = entry
+                continue
+        if offline:
+            continue
+        try:
+            if entry and entry.get("id"):
+                movie, note = tmdb(f"/movie/{entry['id']}", key), None
+            else:
+                movie, note = find_movie(title, year, minutes, key)
+            entries[name] = {"id": movie and movie["id"], "poster": movie and movie.get("poster_path"), "on": today.isoformat()}
+            if note:
+                print(f"check poster: {title} ({year}): {note}")
+        except (OSError, ValueError, KeyError) as e:
+            # Report the kind of failure only, because the address in the error can contain the key.
+            print("poster lookup stopped:", type(e).__name__, getattr(e, "code", ""))
+            offline = True
+            if entry:
+                entries[name] = entry
+    return entries
+
+
 def main():
     workbook, repo = Path(sys.argv[1]).expanduser(), Path(sys.argv[2]).expanduser()
 
@@ -71,6 +194,16 @@ def main():
             target.write_bytes(data)
             git("add", NAME)
             git("commit", "--quiet", "-m", "Update movie list", "--", NAME)
+
+        key_file, posters = workbook.parent / KEY_FILE, repo / POSTERS
+        if key_file.exists():
+            known = json.loads(posters.read_text()) if posters.exists() else {}
+            entries = update_posters(data, key_file.read_text().strip(), known)
+            if entries != known:
+                posters.write_text(json.dumps(entries, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
+                git("add", POSTERS)
+                git("commit", "--quiet", "-m", "Update posters", "--", POSTERS)
+
         # Also sends a commit left over from a time when the Mac was offline.
         if git("rev-list", "--count", "@{upstream}..HEAD") != "0":
             git("push", "--quiet")

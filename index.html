@@ -61,14 +61,18 @@ section h2 span{font:500 15px/1.2 Barlow,system-ui,sans-serif;color:var(--soft)}
 .film .face{min-height:0;padding:18px;gap:10px;box-shadow:none}
 .film .face h2{font-size:clamp(20px,3.6cqw,30px)}
 .film .face strong{font-size:clamp(48px,9cqw,72px)}
+.face .poster{align-self:flex-start;width:min(62%,190px);aspect-ratio:2/3;object-fit:cover;border-radius:3px;background:#0003;box-shadow:0 3px 0 #0004}
+.film .face .poster{width:auto;height:clamp(170px,31cqw,250px)}
+.film .face .poster+strong{font-size:clamp(40px,7cqw,54px)}
 .film .info{padding:8px 18px 14px}
 .film dl{margin:0}.film dl div{padding:3px 0}.film dl i{height:7px}
 .film dt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sep{display:none}
 @container (max-width:560px){
 .pic{min-height:0}.film{grid-template-columns:minmax(0,1fr)}
-.film .face{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px}
+.film .face{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 12px;padding:10px 12px}
 .film .face h2{font-size:20px}.film .face p{font-size:14px}.film .face p br{display:none}.sep{display:inline}
+.film .face .poster{grid-column:2;grid-row:1/3;height:84px}.film .face .poster+strong{grid-column:3;font-size:36px}
 .film .face strong{grid-column:2;grid-row:1/3;margin:0;align-self:center;font-size:36px;text-align:end}.film .face strong small{font-size:13px}
 .film .info{padding:0 12px 10px}.film dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.film dt{font-size:13px}.film dt small{display:none}
 }
@@ -82,6 +86,7 @@ td.r{font:700 20px/1 "Barlow Condensed","Arial Narrow",sans-serif}
 #msg{max-width:60ch;padding:32px 0;font-size:18px}
 footer{background:var(--deep);padding:20px var(--gutter) 28px;color:var(--soft);font-size:15px}
 footer p{margin:0;max-width:75ch}
+#credit{display:flex;align-items:center;gap:12px;margin-top:14px}#credit img{height:14px;width:auto;flex:none}
 dialog{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:8px;background:var(--ink);color:#1c2a2b;overflow:auto}
 dialog::backdrop{background:#041c1fcc}
 .box{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
@@ -125,7 +130,8 @@ dl i::before{content:"";display:block;height:100%;width:var(--w);background:#0d4
 <div id="out"></div>
 <p id="msg" hidden></p>
 </main>
-<footer><p>Each rating is a weighted average of nine scores out of 10. <span id="when"></span></p></footer>
+<footer><p>Each rating is a weighted average of nine scores out of 10. <span id="when"></span></p>
+<p id="credit" hidden><img src="tmdb-logo.svg" alt="TMDB">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></footer>
 <svg id="beam" aria-hidden="true"><defs><linearGradient id="light" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff3cf" stop-opacity=".85"/><stop offset="1" stop-color="#fff3cf" stop-opacity=".2"/></linearGradient></defs><polygon fill="url(#light)"/></svg>
 <dialog id="dlg" aria-labelledby="d-title"></dialog>
 
@@ -133,6 +139,8 @@ dl i::before{content:"";display:block;height:100%;width:var(--w);background:#0d4
 {
 // The workbook this page reads. Keep it next to index.html.
 const WORKBOOK = 'movies.xlsx';
+// Poster addresses, collected by helper/publish_movies.py.
+const POSTERS = 'posters.json';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -231,7 +239,7 @@ const plural = n => `${n} movie${n === 1 ? '' : 's'}`;
 const bare = t => t.replace(/^(the|a|an)\s+/i, '').replace(/^[^a-z0-9]+/i, '');
 
 /* ---------- State ---------- */
-let movies = [], weights = [], shown = [], genre = '', view = 'shelf', picked = null;
+let movies = [], weights = [], shown = [], posters = {}, genre = '', view = 'shelf', picked = null;
 const store = { get: () => { try { return JSON.parse(localStorage.getItem('movie-shelf')) || {}; } catch { return {}; } }, set: o => { try { localStorage.setItem('movie-shelf', JSON.stringify(o)); } catch {} } };
 
 const PER_SHELF = 25;
@@ -278,9 +286,13 @@ function draw() {
   $('v-list').setAttribute('aria-pressed', view === 'list');
   store.set({ sort: s, view });
 }
+function poster(m) {
+  const path = posters[`${m.title.toLowerCase()}|${m.year ?? ''}`]?.poster;
+  return /^\/[\w.-]+$/.test(path ?? '') ? `<img class="poster" src="https://image.tmdb.org/t/p/w500${path}" alt="Poster for ${esc(m.title)}">` : '';
+}
 function details(m) {
   const i = shown.indexOf(m), total = weights.reduce((a, [, w]) => a + w, 0);
-  return `<div class="face" style="${paint(m)}"><h2 id="d-title">${esc(m.title)}</h2><p>${[m.year, m.min && m.min + ' min'].filter(Boolean).join(', ')}<span class="sep">, </span><br>${esc(meta(m))}</p><strong>${f1(m.rating)}<small>${m.rating == null ? 'Not scored yet' : `Number ${movies.filter(x => (x.rating ?? -1) > m.rating + 1e-9).length + 1} of ${movies.filter(x => x.rating != null).length}`}</small></strong></div>
+  return `<div class="face" style="${paint(m)}"><h2 id="d-title">${esc(m.title)}</h2><p>${[m.year, m.min && m.min + ' min'].filter(Boolean).join(', ')}<span class="sep">, </span><br>${esc(meta(m))}</p>${poster(m)}<strong>${f1(m.rating)}<small>${m.rating == null ? 'Not scored yet' : `Number ${movies.filter(x => (x.rating ?? -1) > m.rating + 1e-9).length + 1} of ${movies.filter(x => x.rating != null).length}`}</small></strong></div>
   <div class="info"><div class="bar"><button data-go="${i - 1}" ${i ? '' : 'disabled'}>Previous</button><button data-go="${i + 1}" ${i < shown.length - 1 ? '' : 'disabled'}>Next</button><button data-close>Close</button></div>
   <dl>${weights.map(([k, w]) => `<div><dt>${esc(k)} <small>counts ${Math.round(w / total * 100)}%</small></dt><dd>${m.s[k] ?? '–'}</dd><i style="--w:${(m.s[k] ?? 0) * 10}%"></i></div>`).join('')}</dl></div>`;
 }
@@ -351,6 +363,8 @@ $('out').addEventListener('click', e => {
   if (now.top < top + 40 || now.bottom > innerHeight - 20) scrollBy(0, now.top - (top + (innerHeight - top) / 2));
   [...document.querySelectorAll('.screen [data-go]')].find(x => x.textContent === name && !x.disabled)?.focus({ preventScroll: true });
 });
+// A poster that can't be loaded gives its space back.
+document.addEventListener('error', e => { if (e.target.className === 'poster') e.target.remove(); }, true);
 addEventListener('scroll', aim, { passive: true });
 addEventListener('resize', aim);
 $('dlg').addEventListener('click', e => {
@@ -364,9 +378,13 @@ $('dlg').addEventListener('keydown', e => { const n = { ArrowLeft: 0, ArrowRight
   try {
     const snap = $('snapshot');
     if (snap) return start(JSON.parse(snap.textContent));
+    const saved = fetch(POSTERS, { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
     const r = await fetch(WORKBOOK, { cache: 'no-cache' });
     if (!r.ok) throw new Error(`${WORKBOOK} could not be downloaded (${r.status})`);
-    start(await readWorkbook(await r.arrayBuffer()));
+    const book = await readWorkbook(await r.arrayBuffer());
+    posters = await saved;
+    $('credit').hidden = !Object.values(posters).some(p => p.poster);
+    start(book);
   } catch (err) {
     console.error(err);
     $('intro').textContent = 'The list could not be loaded.';

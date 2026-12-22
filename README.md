@@ -1,6 +1,6 @@
 # Favorite movies
 
-A video store shelf of my movie list: https://phil13fh.github.io/favorite_movies/
+A stack of DVDs showing my movie list: https://phil13fh.github.io/favorite_movies/
 
 - `index.html` is the whole site. It reads `movies.xlsx` each time someone opens it.
 - `movies.xlsx` is a copy of the workbook. Edit the original on the Mac, not this one, because the next save replaces it.

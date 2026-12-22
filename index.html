@@ -4,11 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Favorite movies</title>
-<meta name="claude:search" content="A personal movie collection shown as a video store shelf. Every movie is a VHS tape spine, coloured by genre and as thick as the movie is long. Sort by rating, year, length or any single score, filter by genre or decade, search, and open a tape to see its nine category scores. Also has a plain list view.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Bowlby+One&display=swap">
 <style>
-:root{color-scheme:dark;--wall:#0d4a4f;--deep:#083237;--ink:#fdf3dc;--soft:#b9d3cf;--wood:#e3b878;--edge:#a8733a;--hot:#ff6b4a;--h:224px;--gap:46px;--gutter:max(16px,min(5vw,calc((100vw - 1240px)/2)))}
+:root{color-scheme:dark;--wall:#0d4a4f;--deep:#083237;--ink:#fdf3dc;--soft:#b9d3cf;--room:#06282c;--hot:#ff6b4a;--gutter:max(16px,min(5vw,calc((100vw - 1240px)/2)))}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:var(--wall)}
@@ -33,20 +32,46 @@ label input,label select{display:block;width:100%;height:44px;margin-top:3px;pad
 #genres button[aria-pressed=true]{background:var(--ink);color:var(--deep);font-weight:600}
 #genres i{width:10px;height:24px;border-radius:2px}
 #genres small{font-size:14px;opacity:.75}
-main{padding:20px var(--gutter) 56px;min-height:60vh}
+main{background:var(--room);padding:20px var(--gutter) 56px;min-height:60vh}
 .count{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:0 0 14px;color:var(--soft);min-height:44px}
 .link{border:0;background:none;padding:10px 0;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 section h2{display:flex;align-items:baseline;gap:12px;margin:0 0 14px;font:700 26px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
 section h2 span{font:500 15px/1.2 Barlow,system-ui,sans-serif;color:var(--soft)}
-.shelf{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 3px;padding:0 10px;margin-bottom:6px;
- background:repeating-linear-gradient(#083237 0,#0a3d42 var(--h),var(--wood) var(--h),var(--wood) calc(var(--h) + 11px),var(--edge) calc(var(--h) + 11px),var(--edge) calc(var(--h) + 16px),var(--wall) calc(var(--h) + 16px),var(--wall) calc(var(--h) + var(--gap)))}
-.tape{position:relative;flex:none;height:calc(var(--h) - 14px);margin:14px 0 var(--gap);padding:0;border:0;border-radius:3px 3px 1px 1px;background:var(--c);color:var(--t);
- box-shadow:inset 3px 0 0 #ffffff3d,inset -4px 0 0 #0000003a;display:flex;flex-direction:column;align-items:center;transition:transform .16s}
-.tape:hover,.tape:focus-visible{transform:translateY(-12px);z-index:2}
-.tape b{width:100%;padding:5px 0 4px;background:#fdf3dc;color:#1c1c1c;font:700 16px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;text-align:center;border-radius:3px 3px 0 0;box-shadow:inset -4px 0 0 #0000001f}
-.tape span{flex:1;writing-mode:vertical-rl;max-height:calc(100% - 52px);padding:8px 0 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:start;font:600 17px/1 "Barlow Condensed","Arial Narrow",sans-serif}
-.tape span.two{white-space:normal;font-size:15px;line-height:1.02}
-.tape small{padding:0 0 6px;font:600 13px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+#out.stack{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(40px,6vw,90px);align-items:start}
+.pile h2{margin:22px 0 10px}.pile section:first-child h2{margin-top:0}
+.dvd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;width:100%;height:32px;margin:0 0 1px;padding:0;border:0;border-inline:5px solid #15181a;border-bottom:3px solid #15181a;border-radius:2px;background:linear-gradient(#ffffff4d 0,#ffffff14 22%,#0000 60%,#00000038),var(--c);color:var(--t);text-align:start;font:600 18px/1 "Barlow Condensed","Arial Narrow",sans-serif;transform:translateX(var(--x));transition:transform .25s}
+.dvd b{align-self:stretch;display:grid;place-items:center;width:2.3em;background:#fdf3dc;color:#1c1c1c;font-weight:700}
+.dvd span{padding:0 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.dvd small{padding-right:8px;font-size:15px}
+.dvd:hover{transform:translateX(calc(var(--x) + 10px))}
+.dvd.sel{transform:translateX(var(--pull,34px));box-shadow:0 0 0 2px var(--ink);position:relative;z-index:3}
+.table{height:26px;margin:0 -14px;border-radius:2px;background:linear-gradient(#8a5a30,#5f3b1d)}
+#beam{position:fixed;inset:0;width:100vw;height:100%;pointer-events:none;z-index:4;opacity:0;transition:opacity .35s}
+#beam.on{opacity:1}
+.screen{position:sticky;top:20px;z-index:5;container-type:inline-size}
+.screen::before{content:"";display:block;height:16px;margin:0 -10px;border-radius:8px;background:linear-gradient(#e6e9e9,#8b9696)}
+.cloth{padding:10px 10px 12px;background:#111;border-radius:0 0 3px 3px}
+.lit .cloth{box-shadow:0 0 60px #fdf3dc40}
+.pic{display:grid;min-height:430px;background:#6b7274;color:#1c2a2b}
+.lit .pic{background:#fdf3dc}
+.blank{place-self:center;margin:0;padding:20px;color:#fff;font-size:18px;text-align:center}
+.film{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.film.start{animation:lamp .5s both}
+@keyframes lamp{0%{opacity:0}30%{opacity:.7}42%{opacity:.25}100%{opacity:1}}
+.film .face{min-height:0;padding:18px;gap:10px;box-shadow:none}
+.film .face h2{font-size:clamp(20px,3.6cqw,30px)}
+.film .face strong{font-size:clamp(48px,9cqw,72px)}
+.film .info{padding:8px 18px 14px}
+.film dl{margin:0}.film dl div{padding:3px 0}.film dl i{height:7px}
+.film dt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sep{display:none}
+@container (max-width:560px){
+.pic{min-height:0}.film{grid-template-columns:minmax(0,1fr)}
+.film .face{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px}
+.film .face h2{font-size:20px}.film .face p{font-size:14px}.film .face p br{display:none}.sep{display:inline}
+.film .face strong{grid-column:2;grid-row:1/3;margin:0;align-self:center;font-size:36px;text-align:end}.film .face strong small{font-size:13px}
+.film .info{padding:0 12px 10px}.film dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.film dt{font-size:13px}.film dt small{display:none}
+}
 table{width:100%;border-collapse:collapse;margin-bottom:28px}
 th{font-size:14px;font-weight:500;color:var(--soft);text-align:end;padding:6px 8px}
 td{border-top:1px solid #2c666a;padding:6px 8px;text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -76,9 +101,9 @@ dt{font-size:15px}dt small{color:#58696a;font-size:14px}
 dd{margin:0;text-align:end;font-weight:600;font-variant-numeric:tabular-nums}
 dl i{grid-column:1/-1;height:8px;border-radius:2px;background:#d9d2bf;overflow:hidden}
 dl i::before{content:"";display:block;height:100%;width:var(--w);background:#0d4a4f}
-@media(max-width:760px){.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools label:first-child{grid-column:1/-1}.seg{grid-column:1/-1}.seg button{flex:1}:root{--gap:40px}}
+@media(max-width:760px){.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools label:first-child{grid-column:1/-1}.seg{grid-column:1/-1}.seg button{flex:1}#out.stack{grid-template-columns:minmax(0,1fr);gap:16px}.screen{order:-1;top:0;padding-top:6px;background:var(--room)}.pile{--pull:10px;padding-right:10px}#beam.on{opacity:.6}}
 @media(max-width:560px){.box{grid-template-columns:minmax(0,1fr)}.face{min-height:0}.face strong{font-size:52px}th,td{padding-inline:5px}}
-@media(prefers-reduced-motion:reduce){.tape{transition:none}}
+@media(prefers-reduced-motion:reduce){.dvd,#beam{transition:none}.film.start{animation:none}}
 </style>
 </head>
 <body>
@@ -91,7 +116,7 @@ dl i::before{content:"";display:block;height:100%;width:var(--w);background:#0d4
 <label>Search<input id="q" type="search" placeholder="Title or genre" autocomplete="off"></label>
 <label>Arrange by<select id="sort"></select></label>
 <label>Decade<select id="decade"></select></label>
-<div class="seg" role="group" aria-label="View"><button id="v-shelf" aria-pressed="true">Shelf</button><button id="v-list" aria-pressed="false">List</button></div>
+<div class="seg" role="group" aria-label="View"><button id="v-shelf" aria-pressed="true">Stack</button><button id="v-list" aria-pressed="false">List</button></div>
 </div>
 <div id="genres" role="group" aria-label="Genre"></div>
 </nav>
@@ -100,7 +125,8 @@ dl i::before{content:"";display:block;height:100%;width:var(--w);background:#0d4
 <div id="out"></div>
 <p id="msg" hidden></p>
 </main>
-<footer><p>Each rating is a weighted average of nine scores out of 10. A thicker tape is a longer movie. <span id="when"></span></p></footer>
+<footer><p>Each rating is a weighted average of nine scores out of 10. <span id="when"></span></p></footer>
+<svg id="beam" aria-hidden="true"><defs><linearGradient id="light" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff3cf" stop-opacity=".85"/><stop offset="1" stop-color="#fff3cf" stop-opacity=".2"/></linearGradient></defs><polygon fill="url(#light)"/></svg>
 <dialog id="dlg" aria-labelledby="d-title"></dialog>
 
 <script>
@@ -205,7 +231,7 @@ const plural = n => `${n} movie${n === 1 ? '' : 's'}`;
 const bare = t => t.replace(/^(the|a|an)\s+/i, '').replace(/^[^a-z0-9]+/i, '');
 
 /* ---------- State ---------- */
-let movies = [], weights = [], shown = [], genre = '', view = 'shelf';
+let movies = [], weights = [], shown = [], genre = '', view = 'shelf', picked = null;
 const store = { get: () => { try { return JSON.parse(localStorage.getItem('movie-shelf')) || {}; } catch { return {}; } }, set: o => { try { localStorage.setItem('movie-shelf', JSON.stringify(o)); } catch {} } };
 
 const PER_SHELF = 25;
@@ -222,10 +248,9 @@ function plan(s) {
 }
 
 /* ---------- Drawing ---------- */
-function tape(m, i, get) {
-  const w = Math.round(Math.min(58, Math.max(28, 28 + ((m.min ?? 110) - 80) * .26)));
-  const x = get ? get(m) : m.rating;
-  return `<button class="tape" data-i="${i}" style="${paint(m)};width:${w}px" title="${esc(m.title)}" aria-label="${esc(m.title)}, ${m.year ?? 'year unknown'}, ${x == null ? 'not scored' : f1(x)}"><b>${f1(x)}</b><span class="${m.title.length > 21 ? 'two' : ''}">${esc(m.title)}</span><small>${m.year ?? ''}</small></button>`;
+function dvd(m, i, get) {
+  const x = get ? get(m) : m.rating, shift = ((i * 7919) % 11 - 5) * .8;
+  return `<button class="dvd${m === picked ? ' sel' : ''}" data-i="${i}" style="${paint(m)};--x:${shift}px" title="${esc(m.title)}" aria-label="${esc(m.title)}, ${m.year ?? 'year unknown'}, ${x == null ? 'not scored' : f1(x)}"><b>${f1(x)}</b><span>${esc(m.title)}</span><small>${m.year ?? ''}</small></button>`;
 }
 const meta = m => [m.genre, m.genre2].filter(Boolean).join(', ');
 function row(m, i, get) {
@@ -238,9 +263,13 @@ function draw() {
   const range = items => { const a = p.get && p.get(items[0][0]); return a == null ? '' : `, ${f1(a)} to ${f1(p.get(items.at(-1)[0]))}`; };
   shown.forEach((m, i) => { const g = p.group(m, i, scored); if (groups.at(-1)?.g !== g) groups.push({ g, items: [] }); groups.at(-1).items.push([m, i]); });
   const label = s.startsWith('c:') ? s.slice(2) : 'Rating';
-  $('out').innerHTML = groups.map(({ g, items }) => `<section><h2>${esc(g)} <span>${p.get && range(items) ? 'scored ' + range(items).slice(2) : plural(items.length)}</span></h2>${view === 'shelf'
-    ? `<div class="shelf">${items.map(([m, i]) => tape(m, i, p.get)).join('')}</div>`
+  const sections = groups.map(({ g, items }) => `<section><h2>${esc(g)} <span>${p.get && range(items) ? 'scored ' + range(items).slice(2) : plural(items.length)}</span></h2>${view === 'shelf'
+    ? items.map(([m, i]) => dvd(m, i, p.get)).join('')
     : `<table><thead><tr><th>Movie</th><th>Year</th><th>Length</th><th>${esc(label)}</th></tr></thead><tbody>${items.map(([m, i]) => row(m, i, p.get)).join('')}</tbody></table>`}</section>`).join('');
+  const stack = view === 'shelf' && shown.length > 0;
+  $('out').classList.toggle('stack', stack);
+  $('out').innerHTML = stack ? `<div class="pile">${sections}<div class="table"></div></div><div class="screen"><div class="cloth"><div class="pic"></div></div></div>` : sections;
+  if (stack) { if (picked && !shown.includes(picked)) picked = shown[0]; project(); } else $('beam').classList.remove('on');
   const filtered = genre || dec || q;
   $('n').textContent = shown.length ? filtered ? `${shown.length} of ${plural(movies.length)}` : `All ${plural(movies.length)}` : 'No movies match.';
   $('reset').hidden = !filtered;
@@ -249,11 +278,40 @@ function draw() {
   $('v-list').setAttribute('aria-pressed', view === 'list');
   store.set({ sort: s, view });
 }
-function open(i) {
-  const m = shown[i], total = weights.reduce((a, [, w]) => a + w, 0);
-  $('dlg').innerHTML = `<div class="box"><div class="face" style="${paint(m)}"><h2 id="d-title">${esc(m.title)}</h2><p>${[m.year, m.min && m.min + ' min'].filter(Boolean).join(', ')}<br>${esc(meta(m))}</p><strong>${f1(m.rating)}<small>${m.rating == null ? 'Not scored yet' : `Number ${movies.filter(x => (x.rating ?? -1) > m.rating + 1e-9).length + 1} of ${movies.filter(x => x.rating != null).length}`}</small></strong></div>
+function details(m) {
+  const i = shown.indexOf(m), total = weights.reduce((a, [, w]) => a + w, 0);
+  return `<div class="face" style="${paint(m)}"><h2 id="d-title">${esc(m.title)}</h2><p>${[m.year, m.min && m.min + ' min'].filter(Boolean).join(', ')}<span class="sep">, </span><br>${esc(meta(m))}</p><strong>${f1(m.rating)}<small>${m.rating == null ? 'Not scored yet' : `Number ${movies.filter(x => (x.rating ?? -1) > m.rating + 1e-9).length + 1} of ${movies.filter(x => x.rating != null).length}`}</small></strong></div>
   <div class="info"><div class="bar"><button data-go="${i - 1}" ${i ? '' : 'disabled'}>Previous</button><button data-go="${i + 1}" ${i < shown.length - 1 ? '' : 'disabled'}>Next</button><button data-close>Close</button></div>
-  <dl>${weights.map(([k, w]) => `<div><dt>${esc(k)} <small>counts ${Math.round(w / total * 100)}%</small></dt><dd>${m.s[k] ?? '–'}</dd><i style="--w:${(m.s[k] ?? 0) * 10}%"></i></div>`).join('')}</dl></div></div>`;
+  <dl>${weights.map(([k, w]) => `<div><dt>${esc(k)} <small>counts ${Math.round(w / total * 100)}%</small></dt><dd>${m.s[k] ?? '–'}</dd><i style="--w:${(m.s[k] ?? 0) * 10}%"></i></div>`).join('')}</dl></div>`;
+}
+
+/* ---------- The screen beside the stack ---------- */
+const phone = matchMedia('(max-width:760px)');
+function aim() {
+  const from = document.querySelector('.dvd.sel'), cloth = document.querySelector('.cloth');
+  if (!from || !cloth) return;
+  // The light leaves the picked DVD and spreads to the two outermost corners of the screen.
+  const a = from.getBoundingClientRect(), b = cloth.getBoundingClientRect();
+  const x = phone.matches ? a.left + a.width / 2 : a.right - 2, y = phone.matches ? a.top + 3 : a.top + a.height / 2;
+  const cx = b.left + b.width / 2, cy = b.top + b.height / 2, mid = Math.atan2(cy - y, cx - x);
+  const ends = [[b.left, b.top], [b.right, b.top], [b.left, b.bottom], [b.right, b.bottom]].map(([px, py]) => { const d = Math.atan2(py - y, px - x) - mid; return [Math.atan2(Math.sin(d), Math.cos(d)), px, py]; }).sort((p, q) => p[0] - q[0]);
+  $('beam').querySelector('polygon').setAttribute('points', `${x},${y} ${ends[0][1]},${ends[0][2]} ${ends[3][1]},${ends[3][2]}`);
+  Object.entries({ x1: x, y1: y, x2: cx, y2: cy }).forEach(([k, n]) => $('light').setAttribute(k, n));
+}
+function project(start) {
+  const screen = document.querySelector('.screen');
+  screen.classList.toggle('lit', !!picked);
+  $('beam').classList.toggle('on', !!picked);
+  screen.querySelector('.pic').innerHTML = picked ? `<div class="film${start ? ' start' : ''}">${details(picked)}</div>` : '<p class="blank">Pick a DVD to play it here.</p>';
+  document.querySelectorAll('.dvd').forEach(d => d.classList.toggle('sel', shown[d.dataset.i] === picked));
+  const until = performance.now() + 400;
+  (function follow() { aim(); if (performance.now() < until) requestAnimationFrame(follow); })();
+}
+function pick(i) { picked = shown[i] ?? null; project(true); }
+
+/* ---------- The pop-up in the list view ---------- */
+function open(i) {
+  $('dlg').innerHTML = `<div class="box">${details(shown[i])}</div>`;
   if (!$('dlg').open) $('dlg').showModal();
 }
 
@@ -266,6 +324,7 @@ function start(book) {
   const saved = store.get();
   if ([...$('sort').options].some(o => o.value === saved.sort)) $('sort').value = saved.sort;
   if (saved.view === 'list') view = 'list';
+  picked = top ?? null;
   $('decade').innerHTML = '<option value="">All</option>' + [...new Set(movies.filter(m => m.year).map(m => Math.floor(m.year / 10) * 10))].sort((a, b) => b - a).map(d => `<option value="${d}">${d}s</option>`).join('');
   const n = {}, main = new Set(movies.map(m => m.genre));
   movies.forEach(m => new Set([m.genre, m.genre2]).forEach(g => g && (n[g] = (n[g] || 0) + 1)));
@@ -280,7 +339,20 @@ $('v-shelf').addEventListener('click', () => { view = 'shelf'; draw(); });
 $('v-list').addEventListener('click', () => { view = 'list'; draw(); });
 $('genres').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { genre = genre === b.dataset.g ? '' : b.dataset.g; draw(); } });
 $('reset').addEventListener('click', () => { genre = ''; $('q').value = ''; $('decade').value = ''; draw(); $('q').focus(); });
-$('out').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) open(+b.dataset.i); });
+$('out').addEventListener('click', e => { 
+  const b = e.target.closest('[data-i], [data-go], [data-close]');
+  if (!b) return;
+  if (b.dataset.i) return view === 'shelf' ? pick(+b.dataset.i) : open(+b.dataset.i);
+  const before = document.querySelector('.dvd.sel');
+  if ('close' in b.dataset) { pick(-1); before?.focus({ preventScroll: true }); return; }
+  const name = b.textContent;
+  pick(+b.dataset.go);
+  const now = document.querySelector('.dvd.sel').getBoundingClientRect(), top = phone.matches ? document.querySelector('.screen').getBoundingClientRect().bottom : 0;
+  if (now.top < top + 40 || now.bottom > innerHeight - 20) scrollBy(0, now.top - (top + (innerHeight - top) / 2));
+  [...document.querySelectorAll('.screen [data-go]')].find(x => x.textContent === name && !x.disabled)?.focus({ preventScroll: true });
+});
+addEventListener('scroll', aim, { passive: true });
+addEventListener('resize', aim);
 $('dlg').addEventListener('click', e => {
   const go = e.target.closest('[data-go]');
   if (go) { const back = +go.dataset.go; const dir = go.textContent; open(back); [...$('dlg').querySelectorAll('[data-go]')].find(b => b.textContent === dir && !b.disabled)?.focus(); }

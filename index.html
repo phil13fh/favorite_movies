@@ -458,11 +458,12 @@ const AREAS = [
 // Each kind of road: its name, its color in the panel and its color on the map.
 const KINDS = { theme: ['Themes', '#3fd6c4', '#0b8d80'], actor: ['Actors', '#ffb02e', '#f0a01c'], director: ['Directors', '#ff5a3c', '#dc4a2e'], score: ['Top scores', '#c9a2ff', '#7b52c7'], genre: ['Genres', '#d8cfb8', '#75684f'], local: ['Local roads', '#3fd6c4', '#0b8d80'] };
 // Roads that Felix laid out by hand: neighborhood, road name, its movies, and the kind of movie that joins it later.
+// A road with side: true is the vertical street at the right end of its neighborhood, one for each neighborhood at most.
 const PLANNED = {
   'The Frontier': {
     'Big Iron Avenue': { movies: ['Django Unchained', 'True Grit', 'The Good, the Bad, and the Ugly'], like: 'theme:Hitmen' },
     'Away We Go Boulevard': { movies: ['The Secret Life of Walter Mitty', 'Hell or High Water'], like: 'genre:Adventure' },
-    'Wilderness Way': { movies: ['The Revenant', 'Cast Away', 'Hunt For The Wilderpeople', 'Life of Pi'], like: 'theme:Survival' }
+    'Wilderness Way': { movies: ['The Revenant', 'Cast Away', 'Hunt For The Wilderpeople', 'Life of Pi'], like: 'theme:Survival', side: true }
   }
 };
 // The highways that can be shown across the city, and how many movies one needs.
@@ -499,12 +500,12 @@ const SLOT = 68, ROW = 224, SIDE = 13, GAP = 64, BAND = 84;
 function pave(area, threads) {
   let left = [...area.on];
   const roads = [], open = threads.filter(t => t.kind !== 'score');
-  const planned = Object.entries(PLANNED[area.name] || {}).map(([name, p]) => ({ on: left.filter(n => p.movies.some(t => key(t) === key(n.m.title))), like: threads.find(t => t.id === p.like), name }));
+  const planned = Object.entries(PLANNED[area.name] || {}).map(([name, p]) => ({ on: left.filter(n => p.movies.some(t => key(t) === key(n.m.title))), like: threads.find(t => t.id === p.like), name, side: p.side }));
   left = left.filter(n => !planned.some(p => p.on.includes(n)));
   planned.forEach(p => {
     const more = left.filter(n => p.like?.on.includes(n)), on = [...p.on, ...more].sort((a, b) => byRating(a.m, b.m));
     left = left.filter(n => !more.includes(n));
-    if (on.length) roads.push({ t: { id: `local:${area.name}/${p.name}`, kind: 'local', name: p.name, area, like: p.like, on, pull: 0 }, on, fixed: true });
+    if (on.length) roads.push({ t: { id: `local:${area.name}/${p.name}`, kind: 'local', name: p.name, area, like: p.like, on, pull: 0 }, on, fixed: true, side: p.side });
   });
   while (left.length) {
     let best = null, most = 0;
@@ -535,15 +536,19 @@ function pave(area, threads) {
   roads.splice(0, roads.length, ...roads.filter(o => o.on.length));
   roads.forEach(o => { o.area = area; o.cols = Math.ceil(o.on.length / 2); o.len = Math.max(o.cols * SLOT + 10, (o.t ? say(o.t).length : 0) * 6.4 + 26); });
   // Two streets per area, about equally long, so the whole city lines up.
-  area.rows = [[], []].slice(0, roads.length);
+  area.side = roads.find(o => o.side);
+  const across = roads.filter(o => o !== area.side);
+  area.rows = [[], []].slice(0, Math.max(area.side ? 2 : 1, across.length));
   const used = l => l.reduce((n, o) => n + o.len + 30, -30);
-  roads.sort((a, b) => b.len - a.len).forEach(o => area.rows.reduce((a, b) => used(b) < used(a) ? b : a).push(o));
-  area.w = Math.max(...area.rows.map(used)); area.roads = roads;
+  across.sort((a, b) => b.len - a.len).forEach(o => area.rows.reduce((a, b) => used(b) < used(a) ? b : a).push(o));
+  area.inner = Math.max(...area.rows.map(used)); area.roads = roads;
+  // A side road needs room for posters on its left, and on its right for the rest.
+  area.w = area.inner + (area.side ? 150 + Math.max(0, Math.ceil((area.side.on.length - 4) / 2)) * SLOT : 0);
 }
 // Puts the area's roads, and the movies along both sides of them, in place. Every street fills the area's width.
 function settle(area) {
   area.rows.forEach((row, r) => {
-    const y = area.top + r * ROW, room = area.w - 30 * (row.length - 1), even = row.every(o => o.len <= room / row.length), sum = row.reduce((n, o) => n + o.len, 0);
+    const y = area.top + r * ROW, room = area.inner - 30 * (row.length - 1), even = row.every(o => o.len <= room / row.length), sum = row.reduce((n, o) => n + o.len, 0);
     let x = area.left;
     row.forEach(o => {
       const len = even ? room / row.length : o.len * room / sum;
@@ -555,6 +560,14 @@ function settle(area) {
       x += len + 30;
     });
   });
+  if (area.side) {
+    const o = area.side, x = area.left + area.inner + 80, y0 = area.top + 14, y1 = area.top + ROW - 14;
+    Object.assign(o, { x0: x, x1: x, y: (y0 + y1) / 2, len: y1 - y0, line: [{ x, y: y0 }, { x, y: y1 }] });
+    o.on.forEach((n, i) => {
+      const left = i < 4 && i % 2 === 0, low = i < 4 ? i > 1 : i % 2, far = i < 4 ? 0 : 1 + Math.floor((i - 4) / 2);
+      n.road = o; n.x = x + (left ? -1 : 1) * (SIDE + 5 + n.w / 2) + far * SLOT; n.y = o.y + (low ? 47 : -47); n.door = { x, y: n.y };
+    });
+  }
   area.x = area.left + area.w / 2;
 }
 // Lays the areas out in bands, and returns the bands.
@@ -564,7 +577,7 @@ function zone(areas, tall) {
   const wide = b => b.reduce((n, a) => n + a.w + GAP, -GAP), most = Math.max(...bands.map(wide));
   bands.forEach((b, i) => {
     let x = (most - wide(b)) / 2;
-    b.sort((p, q) => p.x - q.x).forEach(a => { a.left = x; a.top = i * (2 * ROW + BAND); x += a.w + GAP; settle(a); });
+    b.sort((p, q) => !!p.side - !!q.side || p.x - q.x).forEach(a => { a.left = x; a.top = i * (2 * ROW + BAND); x += a.w + GAP; settle(a); });
   });
   return bands;
 }
@@ -575,13 +588,15 @@ function network(bands) {
   // Joins neighboring points on one straight line.
   const line = (points, rate, kind) => { const l = [...new Set(points)].sort((a, b) => a.x - b.x || a.y - b.y); l.slice(1).forEach((q, i) => { const p = l[i], e = { p, q, kind, rate, len: dist(p, q), used: 0 }; p.to.push(e); q.to.push(e); }); };
   const all = bands.flat(), from = Math.min(...all.map(a => a.left)) - GAP / 2, to = Math.max(...all.map(a => a.left + a.w)) + GAP / 2, through = new Map(), base = [];
+  // Where the vertical street at an area's right end runs.
+  const edge = a => a.side ? a.side.x0 : a.left + a.w + GAP / 2;
   const cross = (y, x) => { if (!through.has(y)) through.set(y, []); const p = at(x, y); through.get(y).push(p); return p; };
   bands.forEach((b, i) => {
-    const top = b[0].top, ys = [top - ROW / 2, top, top + ROW / 2, top + ROW, top + ROW * 1.5], sides = [b[0].left - GAP / 2, ...b.map(a => a.left + a.w + GAP / 2)];
-    // Avenues run between the areas, and up to the band above.
-    sides.forEach(x => line([...(i ? [cross(bands[i - 1][0].top + ROW * 1.5, x)] : []), ...ys.map((y, k) => k % 2 ? at(x, y) : cross(y, x))], 1, 'avenue'));
+    const top = b[0].top, ys = [top - ROW / 2, top, top + ROW / 2, top + ROW, top + ROW * 1.5], sides = [b[0].left - GAP / 2, ...b.map(edge)];
+    // Avenues run between the areas, and up to the band above. None cuts through the movies beside a side road.
+    sides.forEach(x => line([...(i ? [cross(bands[i - 1][0].top + ROW * 1.5, x)] : []), ...ys.map((y, k) => k % 2 || k === 2 && b.some(a => a.side?.x0 === x) ? at(x, y) : cross(y, x)), ...b.filter(a => a.side?.x0 === x).flatMap(a => a.side.on.map(n => at(x, n.door.y)))], 1, 'avenue'));
     b.forEach(a => a.rows.forEach((row, r) => {
-      const y = top + r * ROW, stops = [at(a.left - GAP / 2, y), at(a.left + a.w + GAP / 2, y)];
+      const y = top + r * ROW, stops = [at(a.left - GAP / 2, y), at(edge(a), y)];
       row.forEach(o => {
         // Side ways leave the street between the posters.
         [0, 1].forEach(side => {
@@ -592,7 +607,7 @@ function network(bands) {
       });
       line(stops, 1.5, 'street');
     }));
-    b.forEach(a => { base.push(...a.rows.map((_, r) => [{ x: a.left - GAP / 2, y: top + r * ROW }, { x: a.left + a.w + GAP / 2, y: top + r * ROW }])); });
+    b.forEach(a => { base.push(...a.rows.map((_, r) => [{ x: a.left - GAP / 2, y: top + r * ROW }, { x: edge(a), y: top + r * ROW }])); });
     sides.forEach((x, k) => { if ([b[k - 1], b[k]].some(a => a?.rows.length > 1)) base.push([{ x, y: top }, { x, y: top + ROW }]); });
     base.push(...b.flatMap(a => a.rows.length > 1 && a.rows[0].length > 1 && a.rows[1].length > 1 && Math.abs(a.rows[0][1].x0 - a.rows[1][1].x0) < 2 ? a.rows[0].slice(1).map(o => [{ x: o.x0 - 15, y: top }, { x: o.x0 - 15, y: top + ROW }]) : []));
   });
@@ -719,7 +734,7 @@ function drawMap() {
     <g>${roads.map(o => `<g class="road" ${o.t ? `data-thread="${esc(o.t.id)}"` : ''}><path class="paved" d="${smooth(o.line)}"/></g>`).join('')}</g>
     <path class="crossing" d="${areas.flatMap(a => a.rows.flatMap(l => l.slice(1).map(o => o.x0 - 15).map(x => `M${x.toFixed(1)} ${l[0].y - 11}v22`))).join('')}"/>
     <g id="lit"></g>
-    <g>${roads.map(o => o.t ? sign(o.t, (o.x0 + o.x1) / 2, o.y, o.len) : '').join('')}</g><g id="names"></g>
+    <g>${roads.map(o => o.t ? sign(o.t, (o.x0 + o.x1) / 2, o.y, o.len, o.side) : '').join('')}</g><g id="names"></g>
     <g>${nodes.map((n, i) => { const src = thumb(n.m, 'w154'); return `<g class="stop" data-n="${i}" tabindex="0" role="button" aria-label="${esc(n.m.title)}, ${n.m.year ?? 'year unknown'}, ${f1(n.m.rating)}" transform="translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})"><path class="shade" d="M${-n.w / 2 - 1} ${n.h / 2 + 3}h${n.w + 5}v${-n.h - 1}"/><g class="card"><rect x="${-n.w / 2 - 2}" y="${-n.h / 2 - 2}" width="${n.w + 4}" height="${n.h + 4}" rx="3" fill="${colorOf(n.m.genre)}"/>${src ? `<image href="${src}" x="${-n.w / 2}" y="${-n.h / 2}" width="${n.w}" height="${n.h}" preserveAspectRatio="xMidYMid slice"/>` : ''}</g><text class="name" y="${n.h / 2 - 3}">${esc(n.m.title.length > 24 ? n.m.title.slice(0, 22).trim() + '…' : n.m.title)}</text></g>`; }).join('')}</g>
     <path id="pin" d="M0 0C-5 -11 -13 -16 -13 -26a13 13 0 0 1 26 0C13 -16 5 -11 0 0zM0 -31a5 5 0 1 0 .01 0z" hidden/>
     <g>${areas.map((a, i) => { const top = Math.min(...a.on.map(n => n.y - n.h / 2)); const x = a.on.reduce((s, n) => s + n.x, 0) / a.on.length; return `<text class="place" aria-label="${esc(a.name)}, ${plural(a.on.length)}" data-area="${i}" tabindex="0" role="button" x="${x.toFixed(1)}" y="${(top - 22).toFixed(1)}">${a.name.length * (tall ? 40 : 25) > a.w + 40 && a.name.includes(' ') ? fold(a.name).map((l, j) => `<tspan x="${x.toFixed(1)}" dy="${j ? .95 : -.6}em">${esc(l)}</tspan>`).join('') : esc(a.name)}</text>`; }).join('')}</g>
@@ -802,8 +817,9 @@ function light(zoom) {
   $('web').innerHTML = big.map(t => lay(t, drive(t).map(street).join(''))).join('');
   $('lit').innerHTML = [...new Set(trips.map(x => x[1]))].map(t => lay(t, trips.filter(x => x[1] === t).map(x => street(x[0])).join(''))).join('');
   // Each highway's name is painted on its longest stretches that have no other name yet, away from the streets.
-  const named = new Map(), taken = [...document.querySelectorAll('.place')].filter(() => !spot).map(p => ({ x: +p.getAttribute('x'), y: +p.getAttribute('y') - 6 / z, w: (p.querySelector('tspan') ? 9 : p.textContent.length) * 5.8 / z, h: (p.querySelector('tspan') ? 20 : 12) / z })), streets = new Set(map.areas.flatMap(a => a.roads.map(o => o.y)));
+  const named = new Map(), taken = [...document.querySelectorAll('.place:not(.off)')].map(p => ({ x: +p.getAttribute('x'), y: +p.getAttribute('y') - 6 / z, w: (p.querySelector('tspan') ? 9 : p.textContent.length) * 5.8 / z, h: (p.querySelector('tspan') ? 20 : 12) / z })), streets = new Set(map.areas.flatMap(a => a.rows.flat().map(o => o.y)));
   [...trips, ...big.filter(t => t !== spot?.thread).flatMap(t => drive(t).map(p => [p, t]))].forEach(([p, t]) => named.set(t, [...(named.get(t) || []), ...p.slice(1).map((q, i) => [p[i], q])]));
+  map.areas.forEach(a => a.side && taken.push({ x: a.side.x0, y: a.side.y, w: 10, h: a.side.len / 2 }));
   $('names').innerHTML = [...named].map(([t, parts]) => {
     const need = Math.max(say(t).length * 6.6, say(t).length * 5.6 / z) + 14, done = [];
     parts.filter(([a, b]) => dist(a, b) > need && !(a.y === b.y && streets.has(a.y))).sort((p, q) => dist(...q) - dist(...p)).forEach(([a, b]) => {

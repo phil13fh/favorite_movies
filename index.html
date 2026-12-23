@@ -27,10 +27,15 @@ label input,label select{display:block;width:100%;height:44px;margin-top:3px;pad
 .seg{display:flex;border:1px solid #3d7377;border-radius:6px;overflow:hidden;height:44px}
 .seg button{border:0;background:none;padding:0 16px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--deep);font-weight:600}
-#genres{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-#genres button{display:flex;align-items:center;gap:7px;height:44px;padding:0 14px;border:1px solid #0006;border-radius:8px;background:var(--c);color:#fff;font-weight:700;font-size:17px;-webkit-text-stroke:3px #000;paint-order:stroke fill;transition:opacity .2s}
+#legend{margin-top:16px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--ink)}
+#legend p{display:flex;flex-wrap:wrap;gap:0 14px;align-items:baseline;margin:0;padding:7px 14px 8px;color:#3d4f50;font-size:15px}
+#legend b{color:#10292b;font:700 20px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}
+#genres{display:grid;gap:2px;background:var(--deep)}
+#genres div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}
+#genres button{display:flex;align-items:center;justify-content:center;gap:7px;height:44px;padding:0 4px;border:0;background:var(--c);color:#fff;font-weight:700;font-size:17px;white-space:nowrap;-webkit-text-stroke:3px #000;paint-order:stroke fill;transition:opacity .2s}
 #genres button:hover{filter:brightness(1.12)}
-#genres button[aria-pressed=true]{box-shadow:0 0 0 3px var(--deep),0 0 0 6px var(--ink)}
+#genres button:focus-visible{outline-offset:-4px}
+#genres button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--ink)}
 #genres:has([aria-pressed=true]) button[aria-pressed=false]{opacity:.45}
 #genres small{font-size:15px}
 main{background:var(--room);padding:20px var(--gutter) 56px;min-height:60vh}
@@ -108,7 +113,7 @@ dt{font-size:15px}dt small{color:#58696a;font-size:14px}
 dd{margin:0;text-align:end;font-weight:600;font-variant-numeric:tabular-nums}
 dl i{grid-column:1/-1;height:8px;border-radius:2px;background:#d9d2bf;overflow:hidden}
 dl i::before{content:"";display:block;height:100%;width:var(--w);background:#0d4a4f}
-@media(max-width:760px){#genres{gap:7px}#genres button{height:40px;padding:0 10px;font-size:15px;gap:5px}#genres small{font-size:14px}.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools label:first-child{grid-column:1/-1}.seg{grid-column:1/-1}.seg button{flex:1}#out.stack{grid-template-columns:minmax(0,1fr);gap:16px}.screen{order:-1;top:0;padding-top:6px;background:var(--room)}.pile{--pull:10px;padding-right:10px}.camera{left:auto;right:2px}.dvd.sel small{margin-right:46px}#beam.on{opacity:.6}}
+@media(max-width:760px){#genres button{padding:0 2px;font-size:15px;gap:5px;letter-spacing:-.01em}#genres small{font-size:14px}.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools label:first-child{grid-column:1/-1}.seg{grid-column:1/-1}.seg button{flex:1}#out.stack{grid-template-columns:minmax(0,1fr);gap:16px}.screen{order:-1;top:0;padding-top:6px;background:var(--room)}.pile{--pull:10px;padding-right:10px}.camera{left:auto;right:2px}.dvd.sel small{margin-right:46px}#beam.on{opacity:.6}}
 @media(max-width:560px){.box{grid-template-columns:minmax(0,1fr)}.face{min-height:0}.face strong{font-size:52px}th,td{padding-inline:5px}}
 @media(prefers-reduced-motion:reduce){.dvd,#beam{transition:none}.film.start{animation:none}}
 </style>
@@ -125,7 +130,7 @@ dl i::before{content:"";display:block;height:100%;width:var(--w);background:#0d4
 <label>Decade<select id="decade"></select></label>
 <div class="seg" role="group" aria-label="View"><button id="v-shelf" aria-pressed="true">Stack</button><button id="v-list" aria-pressed="false">List</button></div>
 </div>
-<div id="genres" role="group" aria-label="Genre"></div>
+<div id="legend"><p><b>Genre legend</b> Each DVD takes the color of its main genre. Click a genre to see only those movies.</p><div id="genres" role="group" aria-label="Genre"></div></div>
 </nav>
 <main>
 <p class="count"><span id="n" aria-live="polite"></span><button class="link" id="reset" hidden>Clear filters</button></p>
@@ -285,7 +290,7 @@ function draw() {
   const filtered = genre || dec || q;
   $('n').textContent = shown.length ? filtered ? `${shown.length} of ${plural(movies.length)}` : `All ${plural(movies.length)}` : 'No movies match.';
   $('reset').hidden = !filtered;
-  document.querySelectorAll('#genres button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === genre));
+  markGenre();
   $('v-shelf').setAttribute('aria-pressed', view === 'shelf');
   $('v-list').setAttribute('aria-pressed', view === 'list');
   store.set({ sort: s, view });
@@ -336,6 +341,25 @@ function open(i) {
   if (!$('dlg').open) $('dlg').showModal();
 }
 
+// Splits the genres into rows that each fill the full width, so the legend is a rectangle for any number of genres.
+let tiles = [];
+function layLegend() {
+  const width = $('genres').clientWidth, fit = Math.max(1, Math.floor(width / (width < 600 ? 112 : 138)));
+  let rows = Math.ceil(tiles.length / fit);
+  // Take one or two more rows if that makes every row the same length.
+  for (let k = rows; k <= rows + 2; k++) if (tiles.length % k === 0) { rows = k; break; }
+  if ($('genres').dataset.rows === `${rows}/${tiles.length}`) return;
+  $('genres').dataset.rows = `${rows}/${tiles.length}`;
+  let from = 0;
+  $('genres').innerHTML = Array.from({ length: rows }, (_, k) => {
+    const to = Math.round((k + 1) * tiles.length / rows), part = tiles.slice(from, to);
+    from = to;
+    return `<div>${part.join('')}</div>`;
+  }).join('');
+  markGenre();
+}
+const markGenre = () => document.querySelectorAll('#genres button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === genre));
+
 function start(book) {
   ({ movies, weights } = build(book));
   const top = [...movies].sort(byRating)[0], hours = Math.round(movies.reduce((a, m) => a + (m.min || 0), 0) / 60);
@@ -349,7 +373,8 @@ function start(book) {
   $('decade').innerHTML = '<option value="">All</option>' + [...new Set(movies.filter(m => m.year).map(m => Math.floor(m.year / 10) * 10))].sort((a, b) => b - a).map(d => `<option value="${d}">${d}s</option>`).join('');
   const n = {};
   movies.forEach(m => new Set([m.genre, m.genre2]).forEach(g => g && (n[g] = (n[g] || 0) + 1)));
-  $('genres').innerHTML = Object.keys(n).sort((a, b) => n[b] - n[a] || a.localeCompare(b)).map(g => `<button data-g="${esc(g)}" style="--c:${colorOf(g)}">${esc(g)} <small>${n[g]}</small></button>`).join('');
+  tiles = Object.keys(n).sort((a, b) => n[b] - n[a] || a.localeCompare(b)).map(g => `<button data-g="${esc(g)}" style="--c:${colorOf(g)}">${esc(g)} <small>${n[g]}</small></button>`);
+  layLegend();
   draw();
 }
 
@@ -375,7 +400,7 @@ $('out').addEventListener('click', e => {
 // A poster that can't be loaded gives its space back.
 document.addEventListener('error', e => { if (e.target.className === 'poster') e.target.remove(); }, true);
 addEventListener('scroll', aim, { passive: true });
-addEventListener('resize', aim);
+addEventListener('resize', () => { if (tiles.length) layLegend(); aim(); });
 $('dlg').addEventListener('click', e => {
   const go = e.target.closest('[data-go]');
   if (go) { const back = +go.dataset.go; const dir = go.textContent; open(back); [...$('dlg').querySelectorAll('[data-go]')].find(b => b.textContent === dir && !b.disabled)?.focus(); }

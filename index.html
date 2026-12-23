@@ -99,7 +99,7 @@ section h2 span{font:500 15px/1.2 Barlow,system-ui,sans-serif;color:var(--soft)}
 .parks{pointer-events:none}.parks path{fill:#b3cf98;stroke:#97b87c;stroke-width:1.2}.parks .trees{fill:#6f9a5b;stroke:none}
 .casing,.paved{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .lane{pointer-events:none}.lane.casing{stroke:#a3977f;stroke-width:8}.lane.paved{stroke:#fbf7ea;stroke-width:5.5}
-.road{cursor:pointer}.road .casing{stroke:#978a70;stroke-width:18}.road .paved{stroke:#fffdf5;stroke-width:15}.road:hover .paved{stroke:#ffe9a8}
+.road{cursor:pointer}.road .casing{stroke:#978a70;stroke-width:18}.road .paved{stroke:#fffdf5;stroke-width:15}.road:hover .paved,.road.here .paved{stroke:#ffe08a}
 .highway{cursor:pointer}.highway .casing{stroke:color-mix(in srgb,var(--k) 62%,#000);stroke-width:8}.highway .paved{stroke:color-mix(in srgb,var(--k) 86%,#fff);stroke-width:5}
 #web .highway:hover .paved{stroke:var(--k);stroke-width:8}#web .highway:hover .casing{stroke-width:12}
 #lit .casing{stroke:#fff;stroke-width:12}#lit .paved{stroke:var(--k);stroke-width:7}
@@ -458,7 +458,15 @@ const AREAS = [
   ['The Frontier', 65, [1580, 500], 'wilderness:4|bounty hunter:4|neo-western:4|desert:2|sheriff:1.5|texas:2|sea:3|island:2|animal attack:2|bear:2|gun battle:2|nature:2|19th century:1.5|quest:1.5|survival:2|expedition:2|faith:1', { Western: 5, Adventure: 2, Epic: 2 }]
 ].map(([name, hue, at, words, genres]) => ({ name, hue, at, genres, words: Object.fromEntries(words.split('|').map(w => { const i = w.lastIndexOf(':'); return [w.slice(0, i), +w.slice(i + 1)]; })) }));
 // Each kind of road: its name, its color in the panel and its color on the map.
-const KINDS = { theme: ['Themes', '#3fd6c4', '#0b8d80'], actor: ['Actors', '#ffb02e', '#f0a01c'], director: ['Directors', '#ff5a3c', '#dc4a2e'], score: ['Top scores', '#c9a2ff', '#7b52c7'], genre: ['Genres', '#d8cfb8', '#75684f'] };
+const KINDS = { theme: ['Themes', '#3fd6c4', '#0b8d80'], actor: ['Actors', '#ffb02e', '#f0a01c'], director: ['Directors', '#ff5a3c', '#dc4a2e'], score: ['Top scores', '#c9a2ff', '#7b52c7'], genre: ['Genres', '#d8cfb8', '#75684f'], local: ['Local roads', '#3fd6c4', '#0b8d80'] };
+// Roads that Felix laid out by hand: neighborhood, road name, its movies, and the kind of movie that joins it later.
+const PLANNED = {
+  'The Frontier': {
+    'Big Iron Avenue': { movies: ['Django Unchained', 'True Grit', 'The Good, the Bad, and the Ugly'], like: 'theme:Hitmen' },
+    'Away We Go Boulevard': { movies: ['The Secret Life of Walter Mitty', 'Hell or High Water'], like: 'genre:Adventure' },
+    'Wilderness Way': { movies: ['The Revenant', 'Cast Away', 'Hunt For The Wilderpeople', 'Life of Pi'], like: 'theme:Survival' }
+  }
+};
 // The highways that can be shown across the city, and how many movies one needs.
 const LAYERS = { actor: ['Actor highways', 6], director: ['Director avenues', 5], score: ['Top scores', 2] };
 const TOP = 12;
@@ -500,6 +508,13 @@ const SLOT = 64, ROW = 206, SIDE = 9;
 function pave(area, threads) {
   let left = [...area.on];
   const roads = [], open = threads.filter(t => t.kind !== 'score');
+  const planned = Object.entries(PLANNED[area.name] || {}).map(([name, p]) => ({ on: left.filter(n => p.movies.some(t => key(t) === key(n.m.title))), like: threads.find(t => t.id === p.like), name }));
+  left = left.filter(n => !planned.some(p => p.on.includes(n)));
+  planned.forEach(p => {
+    const more = left.filter(n => p.like?.on.includes(n)), on = [...p.on, ...more].sort((a, b) => byRating(a.m, b.m));
+    left = left.filter(n => !more.includes(n));
+    if (on.length) roads.push({ t: { id: `local:${area.name}/${p.name}`, kind: 'local', name: p.name, area, like: p.like, on, pull: 0 }, on, fixed: true });
+  });
   while (left.length) {
     let best = null, most = 0;
     for (const t of open) {
@@ -522,7 +537,7 @@ function pave(area, threads) {
     const fits = others.filter(l => l.t?.on.includes(n) && l.on.length < 10).sort((a, b) => (a.t.kind === 'genre') - (b.t.kind === 'genre') || a.on.length - b.on.length)[0];
     if (fits) { fits.on.push(n); o.on = []; return; }
     for (const t of n.threads.filter(t => t.kind !== 'score').sort((a, b) => b.pull - a.pull)) {
-      const from = others.find(l => l.on.length > (t.pull ? 3 : 2) && l.on.some(m => t.on.includes(m)));
+      const from = others.find(l => !l.fixed && l.on.length > (t.pull ? 3 : 2) && l.on.some(m => t.on.includes(m)));
       if (from) { const m = from.on.find(m => t.on.includes(m)); from.on = from.on.filter(x => x !== m); o.t = t; o.on = [n, m]; return; }
     }
   });
@@ -630,7 +645,8 @@ function survey(tall) {
   const threads = weave(), areas = AREAS.map(a => ({ ...a, x: a.at[tall ? 1 : 0], y: a.at[tall ? 0 : 1] * (tall ? 1 : 1.12), on: [] }));
   // A movie that is only on the Rating tab so far has nothing to place it by.
   const nodes = movies.filter(m => m.genre || links[slug(m)]).map(m => {
-    const n = areaScores(m), order = n.map((_, i) => i).sort((a, b) => n[b] - n[a]);
+    const home = AREAS.findIndex(a => Object.values(PLANNED[a.name] || {}).some(p => p.movies.some(t => key(t) === key(m.title))));
+    const n = areaScores(m).map((k, i) => i === home ? 999 : k), order = n.map((_, i) => i).sort((a, b) => n[b] - n[a]);
     const node = { m, area: areas[order[0]], next: n[order[1]] ? areas[order[1]] : null, pull: n[order[1]] / (n[order[0]] || 1), r: 0, threads: [] };
     node.area.on.push(node);
     return node;
@@ -641,7 +657,7 @@ function survey(tall) {
   threads.forEach(t => { t.on = t.on.map(m => at.get(m)); t.pull = t.kind === 'score' || t.kind === 'genre' ? 0 : Math.log(movies.length / t.on.length) * { theme: .8, actor: 1, director: 1.4 }[t.kind]; t.on.forEach(n => n.threads.push(t)); });
 
   const used = areas.filter(a => a.on.length);
-  used.forEach(a => pave(a, threads));
+  used.forEach(a => { pave(a, threads); a.roads.forEach(o => { if (o.t?.kind === 'local') { threads.push(o.t); o.on.forEach(n => n.threads.push(o.t)); } }); });
   used.forEach(a => { a.home = [a.x, a.y] = [a.x * 1.25, a.y * 1.3]; });
   for (let i = 0; i < 500; i++) { if (i < 400) used.forEach(a => { a.x += (a.home[0] - a.x) * .01; a.y += (a.home[1] - a.y) * .01; }); separate(used, 58); }
   used.forEach((a, i) => settle(a, [-.07, .05, -.04, .08, .06, -.05, .03, -.06, .04, .07, -.03, .05, -.08][i % 13]));
@@ -747,7 +763,7 @@ function zoomAt(f, cx, cy) { cancelAnimationFrame(flight); const c = map.cam, k 
 const chip = t => `<button class="chip" data-thread="${esc(t.id)}" style="--k:${KINDS[t.kind][1]}">${esc(say(t))}${t.kind === 'score' ? '' : ` <small>${t.on.length}</small>`}</button>`;
 const mini = (n, why) => `<button class="mini" data-m="${map.nodes.indexOf(n)}">${thumb(n.m, 'w92') ? `<img src="${thumb(n.m, 'w92')}" alt="" loading="lazy">` : `<i style="background:${colorOf(n.m.genre)}"></i>`}<span><b>${esc(n.m.title)}</b>${why ? `<small>${esc(why)}</small>` : ''}</span><em>${f1(n.m.rating)}</em></button>`;
 const lineNames = m => { const l = links[slug(m)] || {}; return [...(l.cast || []), ...(l.directors || []), ...(l.themes || []), ...(map?.at.get(m)?.threads.map(t => t.name) || []), map?.at.get(m)?.area.name].join(' '); };
-const say = t => ({ theme: () => ROADS[t.name] || `${t.name} Road`, actor: () => `${t.name} Highway`, director: () => `${t.name} Avenue`, score: () => `Top ${t.on.length}: ${t.name}`, genre: () => `${t.name} Street` })[t.kind]();
+const say = t => ({ theme: () => ROADS[t.name] || `${t.name} Road`, actor: () => `${t.name} Highway`, director: () => `${t.name} Avenue`, score: () => `Top ${t.on.length}: ${t.name}`, genre: () => `${t.name} Street`, local: () => t.name })[t.kind]();
 // The plain name, for lists of what movies share.
 const plainly = t => t.kind === 'score' ? say(t) : t.name;
 function light(zoom) {
@@ -758,15 +774,15 @@ function light(zoom) {
     const n = spot.node, near = kin(n, 8);
     lit.add(n);
     near.forEach(({ o, via }) => { lit.add(o); trips.push([way(n, o), via[0]]); });
-    const lines = n.threads.filter(t => t.kind !== 'genre').sort((a, b) => (a.kind === 'score') - (b.kind === 'score') || b.pull - a.pull), home = n.road.t;
+    const lines = n.threads.filter(t => t.kind !== 'genre' && t.kind !== 'local').sort((a, b) => (a.kind === 'score') - (b.kind === 'score') || b.pull - a.pull), home = n.road.t;
     html = `<button class="back" data-clear>Back to the map</button><div class="hero">${thumb(n.m, 'w342') ? `<img src="${thumb(n.m, 'w342')}" alt="">` : ''}<div><h2>${esc(n.m.title)}</h2><p>${[n.m.year, n.m.min && n.m.min + ' min'].filter(Boolean).join(', ')}<br>${esc(meta(n.m))}</p><strong>${f1(n.m.rating)}</strong></div></div>
       <p>${home ? `On <b>${esc(say(home))}</b> in ` : 'In '}<b>${esc(n.area.name)}</b>.</p><button class="play" data-play>See all its scores</button>${links[slug(n.m)]?.overview ? `<p>${esc(links[slug(n.m)].overview)}</p>` : ''}
       ${near.length ? `<h3>Closest matches</h3>${near.slice(0, 6).map(x => mini(x.o, x.via.slice(0, 3).map(plainly).join(', '))).join('')}` : ''}${lines.length ? `<h3>Roads from here</h3><p class="chips">${lines.map(chip).join('')}</p>` : ''}`;
   } else if (spot?.thread) {
     const t = spot.thread;
     t.on.forEach(n => lit.add(n));
-    trips = drive(t).map(p => [p, t]);
-    html = `<button class="back" data-clear>Back to the map</button><h2>${esc(say(t))}</h2><p class="kind" style="--k:${KINDS[t.kind][1]}">${{ theme: `Theme: ${t.name.toLowerCase()}`, actor: `Movies with ${t.name}`, director: `Movies directed by ${t.name}`, score: `Felix's highest scores for ${t.name.toLowerCase()}`, genre: `Genre: ${t.name.toLowerCase()}` }[t.kind].replace(/./, c => c.toUpperCase())}</p><p>${plural(t.on.length)}, best rated first.</p>${[...t.on].sort((a, b) => t.kind === 'score' ? b.m.s[t.name] - a.m.s[t.name] : byRating(a.m, b.m)).map(n => mini(n, t.kind === 'score' ? `${n.m.s[t.name]} for ${t.name.toLowerCase()}` : `${facts(n)}, in ${n.area.name}`)).join('')}`;
+    trips = t.kind === 'local' ? [] : drive(t).map(p => [p, t]);
+    html = `<button class="back" data-clear>Back to the map</button><h2>${esc(say(t))}</h2><p class="kind" style="--k:${KINDS[t.kind][1]}">${{ theme: `Theme: ${t.name.toLowerCase()}`, actor: `Movies with ${t.name}`, director: `Movies directed by ${t.name}`, score: `Felix's highest scores for ${t.name.toLowerCase()}`, genre: `Genre: ${t.name.toLowerCase()}`, local: `A road in ${t.area?.name}` }[t.kind].replace(/./, c => c.toUpperCase())}</p><p>${plural(t.on.length)}, best rated first.</p>${[...t.on].sort((a, b) => t.kind === 'score' ? b.m.s[t.name] - a.m.s[t.name] : byRating(a.m, b.m)).map(n => mini(n, t.kind === 'score' ? `${n.m.s[t.name]} for ${t.name.toLowerCase()}` : t.kind === 'local' ? facts(n) : `${facts(n)}, in ${n.area.name}`)).join('')}${t.like ? `<h3>More like these across the city</h3><p class="chips">${chip(t.like)}</p>` : ''}`;
   } else if (spot?.area) {
     const a = spot.area;
     a.on.forEach(n => lit.add(n));
@@ -807,7 +823,7 @@ function light(zoom) {
 }
 function go(to, move = true) {
   spot = to;
-  const aim = to?.area ? fitBox(bounds(to.area.on, 34)) : to?.thread ? fitBox(bounds(to.thread.on, 50), 1.8) : to?.node ? fitBox(bounds([to.node, ...kin(to.node, 8).map(x => x.o)], 40), 2) : null;
+  const aim = to?.area ? fitBox(bounds([...to.area.on, ...to.area.roads.flatMap(o => o.line.map(p => ({ ...p, w: 20, h: 20 })))], 24)) : to?.thread ? fitBox(bounds(to.thread.on, 50), 1.8) : to?.node ? fitBox(bounds([to.node, ...kin(to.node, 8).map(x => x.o)], 40), 2) : null;
   light(aim?.k);
   if (move) aim ? fly(aim) : whole(true);
 }

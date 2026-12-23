@@ -96,7 +96,7 @@ section h2 span{font:500 15px/1.2 Barlow,system-ui,sans-serif;color:var(--soft)}
 .surf{stroke:#a9cdd3;stroke-width:26}.coast{stroke:#7f9b94;stroke-width:3}.border{stroke:#8d7f63;stroke-width:1.6;stroke-dasharray:7 5;opacity:.55}
 .area{fill:oklch(.885 .042 var(--h));stroke:oklch(.885 .042 var(--h));stroke-width:1.2;cursor:pointer;transition:fill .3s,stroke .3s}
 .area:hover,.area.here{fill:oklch(.92 .055 var(--h));stroke:oklch(.92 .055 var(--h))}
-.parks{pointer-events:none}.parks path{fill:#b3cf98;stroke:#97b87c;stroke-width:1.2}.parks .trees{fill:#6f9a5b;stroke:none}
+.parks{pointer-events:none}.parks path,.parks circle{fill:#b3cf98;stroke:#97b87c;stroke-width:1.2}.parks .trees{fill:#6f9a5b;stroke:none}
 .casing,.paved{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .street{pointer-events:none}.street.casing{stroke:#a98a5c;stroke-width:28}.street.paved{stroke:#f6d9a8;stroke-width:24.5}
 .road{cursor:pointer}.road .paved{stroke:#f6d9a8;stroke-width:24.5;stroke-linecap:butt}.road:hover .paved,.road.here .paved{stroke:#ffc861}
@@ -437,7 +437,7 @@ const THEMES = {
 };
 // What each theme's road is called. A theme without a name here gets "Road" after it.
 const ROADS = {
-  'Revenge': 'Revenge Road', 'Survival': 'Survival Trail', 'Serial killers': 'Serial Killer Street', 'Hitmen': 'Hitman Way', 'Gangsters': 'Gangster Boulevard', 'Heists': 'Heist Street', 'Con artists': 'Con Artist Court', 'Spies': 'Spy Street', 'Detectives': 'Detective Drive', 'Vanishings': 'Vanishing Lane', 'Dystopias': 'Dystopia Drive', 'Zombies': 'Zombie Crossing', 'Aliens': 'Alien Avenue', 'Space travel': 'Rocket Road', 'Time travel and loops': 'Time Loop', 'Lost memories': 'Memory Lane', 'Paranoia': 'Paranoia Place', 'Trapped': 'Dead End Street', 'Monsters': 'Monster Mile', 'Cults and faith': 'Church Street', 'Coming of age': 'Schoolhouse Road', 'Parents and children': 'Family Circle', 'Marriage trouble': 'Splitsville Road', 'Friendship': 'Friendship Way', 'Grief': 'Weeping Willow Lane', 'True stories': 'True Story Street', 'World War II': 'War Memorial Drive', 'Vietnam War': 'Vietnam Veterans Way', 'Dictators': 'Dictator Drive', 'Race in America': 'Justice Avenue', 'Greed': 'Greed Street', 'Satire': 'Satire Street', 'Buddy comedies': 'Buddy Boulevard', 'Martial arts': 'Kung Fu Alley', 'Superheroes': 'Superhero Highway', 'Showbiz': 'Showbiz Boulevard', 'Reporters': 'Press Row', 'Addiction': 'Last Call Lane', 'Animated': 'Cartoon Court', 'Musicals': 'Broadway', 'New York': 'New York Avenue', 'Los Angeles': 'Los Angeles Boulevard', 'London': 'London Road', 'South Korea': 'Seoul Street', 'The 1970s': 'Seventies Street', 'The 1980s': 'Eighties Avenue', 'Snowbound': 'Snowbound Pass', 'Wild animals': 'Wildlife Way'
+  'Revenge': 'Revenge Road', 'Survival': 'Survival Trail', 'Serial killers': 'Serial Killer Street', 'Hitmen': 'Hitman Way', 'Gangsters': 'Gangster Boulevard', 'Heists': 'Heist Street', 'Con artists': 'Con Artist Court', 'Spies': 'Spy Street', 'Detectives': 'Detective Drive', 'Vanishings': 'Vanishing Lane', 'Dystopias': 'Dystopia Drive', 'Zombies': 'Zombie Crossing', 'Aliens': 'Alien Avenue', 'Space travel': 'Rocket Road', 'Time travel and loops': 'Time Loop', 'Lost memories': 'Memory Lane', 'Paranoia': 'Paranoia Place', 'Trapped': 'Dead End Street', 'Monsters': 'Monster Mile', 'Cults and faith': 'Church Street', 'Coming of age': 'Schoolhouse Road', 'Parents and children': 'Family Circle', 'Marriage trouble': 'Splitsville Road', 'Friendship': 'Friendship Way', 'Grief': 'Weeping Willow Lane', 'True stories': 'True Story Street', 'World War II': 'World War II', 'Vietnam War': 'Vietnam War', 'Dictators': 'Dictators', 'Race in America': 'Justice Avenue', 'Greed': 'Greed Street', 'Satire': 'Satire Street', 'Buddy comedies': 'Buddy Boulevard', 'Martial arts': 'Kung Fu Alley', 'Superheroes': 'Superhero Highway', 'Showbiz': 'Showbiz Boulevard', 'Reporters': 'Press Row', 'Addiction': 'Last Call Lane', 'Animated': 'Cartoon Court', 'Musicals': 'Broadway', 'New York': 'New York Avenue', 'Los Angeles': 'Los Angeles Boulevard', 'London': 'London Road', 'South Korea': 'Seoul Street', 'The 1970s': 'Seventies Street', 'The 1980s': 'Eighties Avenue', 'Snowbound': 'Snowbound Pass', 'Wild animals': 'Wildlife Way'
 };
 // The map's areas: name, hue, rough position, and what pulls a movie there (TMDB keywords, then the workbook's genres).
 const AREAS = [
@@ -459,11 +459,16 @@ const AREAS = [
 const KINDS = { theme: ['Themes', '#3fd6c4', '#0b8d80'], actor: ['Actors', '#ffb02e', '#f0a01c'], director: ['Directors', '#ff5a3c', '#dc4a2e'], score: ['Top scores', '#c9a2ff', '#7b52c7'], genre: ['Genres', '#d8cfb8', '#75684f'], local: ['Local roads', '#3fd6c4', '#0b8d80'] };
 // Roads that Felix laid out by hand: neighborhood, road name, its movies, and the kind of movie that joins it later.
 // A road with side: true is the vertical street at the right end of its neighborhood, one for each neighborhood at most.
+// A road with loop: true is a dead end with a round turnaround, and has the neighborhood's bottom street to itself.
 const PLANNED = {
   'The Frontier': {
     'Big Iron Avenue': { movies: ['Django Unchained', 'True Grit', 'The Good, the Bad, and the Ugly'], like: 'theme:Hitmen' },
     'Away We Go Boulevard': { movies: ['The Secret Life of Walter Mitty', 'Hell or High Water'], like: 'genre:Adventure' },
     'Wilderness Way': { movies: ['The Revenant', 'Cast Away', 'Hunt For The Wilderpeople', 'Life of Pi'], like: 'theme:Survival', side: true }
+  },
+  'Wartime': {
+    "Death's Door": { movies: ['Wildhorse Nine', 'Life Is Beautiful', 'The Last Emperor', 'The Death of Stalin', 'Oppenheimer', 'Die Welle'], like: 'theme:Dictators' },
+    'War Never Changes cul de sac': { movies: ['Forrest Gump', 'Full Metal Jacket', 'The Zone of Interest', 'JoJo Rabbit'], like: ['theme:World War II', 'theme:Vietnam War'], loop: true }
   }
 };
 // The highways that can be shown across the city, and how many movies one needs.
@@ -495,17 +500,17 @@ function areaScores(m) {
   return AREAS.map(a => words.reduce((n, w) => n + (a.words[w] || 0), 0) + (a.genres[m.genre] || 0) + (a.genres[m.genre2] || 0) * .5);
 }
 // The street grid: room for a movie, from one street to the next, from a street to its posters, between areas and between bands of areas.
-const SLOT = 68, ROW = 224, SIDE = 13, GAP = 64, BAND = 84;
+const SLOT = 68, ROW = 224, SIDE = 13, GAP = 64, BAND = 84, LOOP = 24;
 // Divides an area's movies over roads, so that everything on a road has that road's theme or person in common.
 function pave(area, threads) {
   let left = [...area.on];
   const roads = [], open = threads.filter(t => t.kind !== 'score');
-  const planned = Object.entries(PLANNED[area.name] || {}).map(([name, p]) => ({ on: left.filter(n => p.movies.some(t => key(t) === key(n.m.title))), like: threads.find(t => t.id === p.like), name, side: p.side }));
+  const planned = Object.entries(PLANNED[area.name] || {}).map(([name, p]) => ({ on: left.filter(n => p.movies.some(t => key(t) === key(n.m.title))), like: threads.filter(t => [p.like].flat().includes(t.id)), name, side: p.side, loop: p.loop }));
   left = left.filter(n => !planned.some(p => p.on.includes(n)));
   planned.forEach(p => {
-    const more = left.filter(n => p.like?.on.includes(n)), on = [...p.on, ...more].sort((a, b) => byRating(a.m, b.m));
+    const more = left.filter(n => p.like.some(t => t.on.includes(n))), on = [...p.on, ...more].sort((a, b) => byRating(a.m, b.m));
     left = left.filter(n => !more.includes(n));
-    if (on.length) roads.push({ t: { id: `local:${area.name}/${p.name}`, kind: 'local', name: p.name, area, like: p.like, on, pull: 0 }, on, fixed: true, side: p.side });
+    if (on.length) roads.push({ t: { id: `local:${area.name}/${p.name}`, kind: 'local', name: p.name, area, like: p.like, on, pull: 0 }, on, fixed: true, side: p.side, loop: p.loop });
   });
   while (left.length) {
     let best = null, most = 0;
@@ -535,12 +540,15 @@ function pave(area, threads) {
   });
   roads.splice(0, roads.length, ...roads.filter(o => o.on.length));
   roads.forEach(o => { o.area = area; o.cols = Math.ceil(o.on.length / 2); o.len = Math.max(o.cols * SLOT + 10, (o.t ? say(o.t).length : 0) * 6.4 + 26); });
+  roads.filter(o => o.loop).forEach(o => { o.len += LOOP * 2 + 24; });
   // Two streets per area, about equally long, so the whole city lines up.
   area.side = roads.find(o => o.side);
-  const across = roads.filter(o => o !== area.side);
+  area.loop = roads.find(o => o.loop);
+  const across = roads.filter(o => o !== area.side && o !== area.loop);
   area.rows = [[], []].slice(0, Math.max(area.side ? 2 : 1, across.length));
   const used = l => l.reduce((n, o) => n + o.len + 30, -30);
   across.sort((a, b) => b.len - a.len).forEach(o => area.rows.reduce((a, b) => used(b) < used(a) ? b : a).push(o));
+  if (area.loop) area.rows = [area.rows.flat(), [area.loop]];
   area.inner = Math.max(...area.rows.map(used)); area.roads = roads;
   // A side road needs room for posters on its left, and on its right for the rest.
   area.w = area.inner + (area.side ? 150 + Math.max(0, Math.ceil((area.side.on.length - 4) / 2)) * SLOT : 0);
@@ -555,8 +563,13 @@ function settle(area) {
       Object.assign(o, { x0: x, x1: x + len, y, len, line: [{ x, y }, { x: x + len, y }] });
       o.on.forEach((n, i) => {
         const up = i % 2 === 0, side = Math.ceil((o.on.length - (up ? 0 : 1)) / 2);
-        n.road = o; n.x = x + len * (Math.floor(i / 2) + .5) / side; n.y = y + (up ? -1 : 1) * (SIDE + 4 + n.h / 2); n.door = { x: n.x, y };
+        n.road = o; n.x = x + (len - (o.loop ? LOOP * 2 + 24 : 0)) * (Math.floor(i / 2) + .5) / side; n.y = y + (up ? -1 : 1) * (SIDE + 4 + n.h / 2); n.door = { x: n.x, y };
       });
+      if (o.loop) {
+        // The turnaround takes the right end of the street.
+        const end = x + len - LOOP * 2 - 10;
+        o.ring = { x: end + LOOP, y }; o.x1 = end; o.len = end - x; o.line[1] = { x: end, y };
+      }
       x += len + 30;
     });
   });
@@ -577,7 +590,7 @@ function zone(areas, tall) {
   const wide = b => b.reduce((n, a) => n + a.w + GAP, -GAP), most = Math.max(...bands.map(wide));
   bands.forEach((b, i) => {
     let x = (most - wide(b)) / 2;
-    b.sort((p, q) => !!p.side - !!q.side || p.x - q.x).forEach(a => { a.left = x; a.top = i * (2 * ROW + BAND); x += a.w + GAP; settle(a); });
+    b.sort((p, q) => !!(p.side || p.loop) - !!(q.side || q.loop) || p.x - q.x).forEach(a => { a.left = x; a.top = i * (2 * ROW + BAND); x += a.w + GAP; settle(a); });
   });
   return bands;
 }
@@ -589,15 +602,18 @@ function network(bands) {
   const line = (points, rate, kind) => { const l = [...new Set(points)].sort((a, b) => a.x - b.x || a.y - b.y); l.slice(1).forEach((q, i) => { const p = l[i], e = { p, q, kind, rate, len: dist(p, q), used: 0 }; p.to.push(e); q.to.push(e); }); };
   const all = bands.flat(), from = Math.min(...all.map(a => a.left)) - GAP / 2, to = Math.max(...all.map(a => a.left + a.w)) + GAP / 2, through = new Map(), base = [];
   // Where the vertical street at an area's right end runs.
-  const edge = a => a.side ? a.side.x0 : a.left + a.w + GAP / 2;
+  const edge = (a, r) => r === 1 && a.loop ? a.loop.x1 : a.side ? a.side.x0 : a.left + a.w + GAP / 2;
   const cross = (y, x) => { if (!through.has(y)) through.set(y, []); const p = at(x, y); through.get(y).push(p); return p; };
   bands.forEach((b, i) => {
-    const top = b[0].top, ys = [top - ROW / 2, top, top + ROW / 2, top + ROW, top + ROW * 1.5], sides = [b[0].left - GAP / 2, ...b.map(edge)];
+    const top = b[0].top, ys = [top - ROW / 2, top, top + ROW / 2, top + ROW, top + ROW * 1.5], sides = [b[0].left - GAP / 2, ...b.map(a => edge(a))];
+    // Nothing leads out of a dead end.
+    const last = b.at(-1).loop ? sides.at(-1) : null;
     // Avenues run between the areas, and up to the band above. None cuts through the movies beside a side road.
-    sides.forEach(x => line([...(i ? [cross(bands[i - 1][0].top + ROW * 1.5, x)] : []), ...ys.map((y, k) => k % 2 || k === 2 && b.some(a => a.side?.x0 === x) ? at(x, y) : cross(y, x)), ...b.filter(a => a.side?.x0 === x).flatMap(a => a.side.on.map(n => at(x, n.door.y)))], 1, 'avenue'));
+    sides.forEach(x => line([...(i ? [cross(bands[i - 1][0].top + ROW * 1.5, x)] : []), ...ys.slice(0, x === last ? 2 : 5).map((y, k) => k % 2 || k === 2 && b.some(a => a.side?.x0 === x) ? at(x, y) : cross(y, x)), ...b.filter(a => a.side?.x0 === x).flatMap(a => a.side.on.map(n => at(x, n.door.y)))], 1, 'avenue'));
     b.forEach(a => a.rows.forEach((row, r) => {
-      const y = top + r * ROW, stops = [at(a.left - GAP / 2, y), at(edge(a), y)];
+      const y = top + r * ROW, stops = [at(a.left - GAP / 2, y), at(edge(a, r), y)];
       row.forEach(o => {
+        if (o.loop) { o.on.forEach(n => stops.push(at(n.door.x, y))); return; }
         // Side ways leave the street between the posters.
         [0, 1].forEach(side => {
           const on = o.on.filter((n, k) => k % 2 === side).map(n => n.x), cuts = [...on.slice(1).map((x, k) => (x + on[k]) / 2), o.x0 - 15, o.x1 + 15].filter(x => x > a.left - 5 && x < a.left + a.w + 5);
@@ -607,8 +623,8 @@ function network(bands) {
       });
       line(stops, 1.5, 'street');
     }));
-    b.forEach(a => { base.push(...a.rows.map((_, r) => [{ x: a.left - GAP / 2, y: top + r * ROW }, { x: edge(a), y: top + r * ROW }])); });
-    sides.forEach((x, k) => { if ([b[k - 1], b[k]].some(a => a?.rows.length > 1)) base.push([{ x, y: top }, { x, y: top + ROW }]); });
+    b.forEach(a => { base.push(...a.rows.map((_, r) => [{ x: a.left - GAP / 2, y: top + r * ROW }, { x: edge(a, r), y: top + r * ROW }])); });
+    sides.forEach((x, k) => { if (x !== last && [b[k - 1], b[k]].some(a => a?.rows.length > 1)) base.push([{ x, y: top }, { x, y: top + ROW }]); });
     base.push(...b.flatMap(a => a.rows.length > 1 && a.rows[0].length > 1 && a.rows[1].length > 1 && Math.abs(a.rows[0][1].x0 - a.rows[1][1].x0) < 2 ? a.rows[0].slice(1).map(o => [{ x: o.x0 - 15, y: top }, { x: o.x0 - 15, y: top + ROW }]) : []));
   });
   through.forEach((l, y) => line([...l, ...[from, to].map(x => at(x, y)).filter(p => p.to.length)], 1, 'avenue'));
@@ -719,6 +735,8 @@ const fold = t => { const cut = [...t].map((c, i) => c === ' ' ? i : -1).filter(
 const blob = ({ x, y, r }) => { const p = Array.from({ length: 9 }, (_, i) => { const k = r * (.86 + .14 * Math.sin(i * 2.3 + x)); return { x: x + k * Math.cos(i / 4.5 * Math.PI), y: y + k * Math.sin(i / 4.5 * Math.PI) }; }), mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }); return `M${pt(mid(p[8], p[0]))}` + p.map((q, i) => `Q${pt(q)} ${pt(mid(q, p[(i + 1) % 9]))}`).join('') + 'Z'; };
 // A road's name, painted on the road. It shows once it fits.
 const sign = (t, x, y, len, up) => `<text class="sign" data-min="${(say(t).length * 5.6 / (len - 6)).toFixed(3)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})${up ? ' rotate(-90)' : ''}" dy=".35em">${esc(say(t))}</text>`;
+// The turnaround at the end of a dead end.
+const ring = o => o.ring ? `M${pt({ x: o.ring.x - LOOP, y: o.ring.y })}a${LOOP} ${LOOP} 0 1 1 ${LOOP * 2} 0a${LOOP} ${LOOP} 0 1 1 ${-LOOP * 2} 0` : '';
 function drawMap() {
   const tall = phone.matches;
   if (!map || map.tall !== tall) { map = survey(tall); map.cam = null; if (spot?.node) spot.node = map.at.get(spot.node.m); if (spot?.thread) spot.thread = map.threads.find(t => t.id === spot.thread.id); if (spot?.area) spot.area = map.areas.find(a => a.name === spot.area.name); }
@@ -730,8 +748,9 @@ function drawMap() {
     <path class="surf" d="${borders.filter(b => !b.p.side).map(b => `M${pt(b.p)}L${pt(b.q)}`).join('')}"/><path class="coast" d="${borders.filter(b => !b.p.side).map(b => `M${pt(b.p)}L${pt(b.q)}`).join('')}"/><path class="border" d="${borders.filter(b => b.p.side).map(b => `M${pt(b.p)}L${pt(b.q)}`).join('')}"/>
     <g class="parks">${map.parks.map(p => `<path d="${blob(p)}"/><path class="trees" d="${[[-.4, .1], [.05, -.35], [.4, .2]].map(([x, y]) => `M${pt({ x: p.x + x * p.r, y: p.y + y * p.r + 5 })}v-4m-5 0h10l-5 -9z`).join('')}"/>`).join('')}</g>
     <g id="web"></g>
-    ${['casing', 'paved'].map(c => `<path class="street ${c}" d="${map.net.base.map(smooth).join('')}"/>`).join('')}
-    <g>${roads.map(o => `<g class="road" ${o.t ? `data-thread="${esc(o.t.id)}"` : ''}><path class="paved" d="${smooth(o.line)}"/></g>`).join('')}</g>
+    ${['casing', 'paved'].map(c => `<path class="street ${c}" d="${map.net.base.map(smooth).join('')}${roads.map(ring).join('')}"/>`).join('')}
+    <g>${roads.map(o => `<g class="road" ${o.t ? `data-thread="${esc(o.t.id)}"` : ''}><path class="paved" d="${smooth(o.line)}${ring(o)}"/></g>`).join('')}</g>
+    <g class="parks">${roads.filter(o => o.ring).map(({ ring: c }) => `<circle cx="${c.x}" cy="${c.y}" r="10.5"/><path class="trees" d="M${pt({ x: c.x, y: c.y + 6 })}m-6 0h12l-6 -12z"/>`).join('')}</g>
     <path class="crossing" d="${areas.flatMap(a => a.rows.flatMap(l => l.slice(1).map(o => o.x0 - 15).map(x => `M${x.toFixed(1)} ${l[0].y - 11}v22`))).join('')}"/>
     <g id="lit"></g>
     <g>${roads.map(o => o.t ? sign(o.t, (o.x0 + o.x1) / 2, o.y, o.len, o.side) : '').join('')}</g><g id="names"></g>
@@ -799,7 +818,7 @@ function light(zoom) {
     const t = spot.thread;
     t.on.forEach(n => lit.add(n));
     trips = t.kind === 'local' ? [] : drive(t).map(p => [p, t]);
-    html = `<button class="back" data-clear>Back to the map</button><h2>${esc(say(t))}</h2><p class="kind" style="--k:${KINDS[t.kind][1]}">${{ theme: `Theme: ${t.name.toLowerCase()}`, actor: `Movies with ${t.name}`, director: `Movies directed by ${t.name}`, score: `Felix's highest scores for ${t.name.toLowerCase()}`, genre: `Genre: ${t.name.toLowerCase()}`, local: `A road in ${t.area?.name}` }[t.kind].replace(/./, c => c.toUpperCase())}</p><p>${plural(t.on.length)}, best rated first.</p>${[...t.on].sort((a, b) => t.kind === 'score' ? b.m.s[t.name] - a.m.s[t.name] : byRating(a.m, b.m)).map(n => mini(n, t.kind === 'score' ? `${n.m.s[t.name]} for ${t.name.toLowerCase()}` : t.kind === 'local' ? facts(n) : `${facts(n)}, in ${n.area.name}`)).join('')}${t.like ? `<h3>More like these across the city</h3><p class="chips">${chip(t.like)}</p>` : ''}`;
+    html = `<button class="back" data-clear>Back to the map</button><h2>${esc(say(t))}</h2><p class="kind" style="--k:${KINDS[t.kind][1]}">${{ theme: `Theme: ${t.name.toLowerCase()}`, actor: `Movies with ${t.name}`, director: `Movies directed by ${t.name}`, score: `Felix's highest scores for ${t.name.toLowerCase()}`, genre: `Genre: ${t.name.toLowerCase()}`, local: `A road in ${t.area?.name}` }[t.kind].replace(/./, c => c.toUpperCase())}</p><p>${plural(t.on.length)}, best rated first.</p>${[...t.on].sort((a, b) => t.kind === 'score' ? b.m.s[t.name] - a.m.s[t.name] : byRating(a.m, b.m)).map(n => mini(n, t.kind === 'score' ? `${n.m.s[t.name]} for ${t.name.toLowerCase()}` : t.kind === 'local' ? facts(n) : `${facts(n)}, in ${n.area.name}`)).join('')}${t.like?.length ? `<h3>More like these across the city</h3><p class="chips">${t.like.map(chip).join('')}</p>` : ''}`;
   } else if (spot?.area) {
     const a = spot.area;
     a.on.forEach(n => lit.add(n));

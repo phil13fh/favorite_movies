@@ -98,12 +98,11 @@ section h2 span{font:500 15px/1.2 Barlow,system-ui,sans-serif;color:var(--soft)}
 .area:hover,.area.here{fill:oklch(.92 .055 var(--h));stroke:oklch(.92 .055 var(--h))}
 .parks{pointer-events:none}.parks path{fill:#b3cf98;stroke:#97b87c;stroke-width:1.2}.parks .trees{fill:#6f9a5b;stroke:none}
 .casing,.paved{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.lane{pointer-events:none}.lane.casing{stroke:#a3977f;stroke-width:8}.lane.paved{stroke:#fbf7ea;stroke-width:5.5}
-.road{cursor:pointer}.road .casing{stroke:#978a70;stroke-width:18}.road .paved{stroke:#fffdf5;stroke-width:15}.road:hover .paved,.road.here .paved{stroke:#ffe08a}
-.highway{cursor:pointer}.highway .casing{stroke:color-mix(in srgb,var(--k) 62%,#000);stroke-width:8}.highway .paved{stroke:color-mix(in srgb,var(--k) 86%,#fff);stroke-width:5}
-#web .highway:hover .paved{stroke:var(--k);stroke-width:8}#web .highway:hover .casing{stroke-width:12}
-#lit .casing{stroke:#fff;stroke-width:12}#lit .paved{stroke:var(--k);stroke-width:7}
-.focus #web,.sift #web{opacity:.16}.focus #web{pointer-events:none}
+.street{pointer-events:none}.street.casing{stroke:#a98a5c;stroke-width:28}.street.paved{stroke:#f6d9a8;stroke-width:24.5}
+.road{cursor:pointer}.road .paved{stroke:#f6d9a8;stroke-width:24.5;stroke-linecap:butt}.road:hover .paved,.road.here .paved{stroke:#ffc861}
+.crossing{fill:none;stroke:#fffdf5;stroke-width:9;stroke-dasharray:3 2.5;pointer-events:none}.highway{cursor:pointer}.highway .casing{stroke:#a98a5c;stroke-width:21}.highway .paved{stroke:#f6d9a8;stroke-width:17.5}
+#web .highway:hover .paved,#lit .paved{stroke:var(--k)}#lit .casing{stroke:color-mix(in srgb,var(--k) 45%,#000)}
+#map:not(.focus) #web .highway{pointer-events:auto}
 .stop{cursor:pointer;transition:opacity .3s}.stop.dim{opacity:.22}
 .shade{fill:none;stroke:#0003;stroke-width:3}
 .card{transition:transform .2s}.stop:hover .card,.stop:focus-visible .card{transform:scale(1.18)}.stop.here .card{transform:scale(1.25)}
@@ -111,9 +110,8 @@ section h2 span{font:500 15px/1.2 Barlow,system-ui,sans-serif;color:var(--soft)}
 #map text{font-family:"Barlow Condensed","Arial Narrow",sans-serif;text-anchor:middle}
 .name{display:none;font-size:calc(12px/var(--z));font-weight:700;fill:#fff;stroke:#1c1c1c;stroke-width:calc(3px/var(--z));paint-order:stroke fill;stroke-linejoin:round;pointer-events:none}
 .near .name{display:block}
-.sign{display:none;font-size:calc(max(9.5px,11px/var(--z)));font-weight:700;fill:#4c4433;letter-spacing:.02em;pointer-events:none}.sign.fits{display:block}.focus .sign{fill:#1c1710}
+.sign{display:none;font-size:calc(max(11.5px,9.5px/var(--z)));font-weight:700;fill:#000;text-transform:uppercase;letter-spacing:.03em;pointer-events:none}.sign.fits{display:block}
 #map .place{font:400 calc(16px/var(--z)) "Bowlby One",Impact,sans-serif;fill:#3a2f22;stroke:#fbf5e4;stroke-width:calc(5px/var(--z));paint-order:stroke fill;stroke-linejoin:round;cursor:pointer}.focus .place{opacity:.55}.place:hover,.place.here{opacity:1!important}.place.off{display:none}.place:focus,.stop:focus{outline:none}.place:focus-visible{fill:#d3202b!important}
-.tag{cursor:pointer}.tag rect{fill:var(--k);stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}#map .tag text{fill:#fff;font-weight:700;dominant-baseline:central}
 #pin{fill:#d3202b;stroke:#fff;stroke-width:1.5;fill-rule:evenodd;pointer-events:none}
 .compass{position:absolute;right:14px;top:12px;width:76px;height:82px;pointer-events:none}.compass circle{fill:none;stroke:#3a2f22;stroke-width:1.2}.compass path{fill:#fbf5e4;stroke:#3a2f22;stroke-width:1.2;stroke-linejoin:round}.compass .north{fill:#d3202b}.compass text{font:400 12px "Bowlby One",Impact,sans-serif;text-anchor:middle;fill:#3a2f22}
 .zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
@@ -152,7 +150,7 @@ dt{font-size:15px}dt small{color:#58696a;font-size:14px}
 dd{margin:0;text-align:end;font-weight:600;font-variant-numeric:tabular-nums}
 dl i{grid-column:1/-1;height:8px;border-radius:2px;background:#d9d2bf;overflow:hidden}
 dl i::before{content:"";display:block;height:100%;width:var(--w);background:var(--bars)}
-@media(max-width:760px){.atlas{display:block;height:auto}.chart{height:min(160vw,74vh)}.zoom{bottom:auto;top:8px;right:8px}.zoom [data-zoom]:not(.whole),#map:not(.roam)~.zoom{display:none}.layers{position:absolute;left:8px;right:8px;bottom:8px;flex-wrap:nowrap;justify-content:space-between}.guide{border:0;border-top:2px solid var(--ink)}#map .place{font-size:calc(10.5px/var(--z));stroke-width:calc(3.5px/var(--z))}.compass{left:8px;right:auto;top:8px;width:48px;height:52px}.layers button{height:36px;padding:0 7px;gap:5px;font-size:13px;white-space:nowrap}.layers button::before{width:12px}#genres button{padding:0 2px;font-size:13px}.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools label:first-child{grid-column:1/-1}.seg{grid-column:1/-1}.seg button{flex:1}#out.stack{grid-template-columns:minmax(0,1fr);gap:16px}.screen{order:-1;top:0;padding-top:6px;background:var(--room)}.pile{--pull:10px;padding-right:10px}.camera{left:auto;right:2px}.dvd.sel small{margin-right:46px}#beam.on{opacity:.6}}
+@media(max-width:760px){.atlas{display:block;height:auto}.chart{height:min(160vw,74vh)}.zoom{bottom:auto;top:8px;right:8px}.zoom [data-zoom]:not(.whole),#map:not(.roam)~.zoom{display:none}.layers{position:absolute;left:8px;right:8px;bottom:8px;flex-wrap:nowrap;justify-content:space-between}.guide{border:0;border-top:2px solid var(--ink)}#map .place{font-size:calc(10.5px/var(--z));stroke-width:calc(3.5px/var(--z))}.compass{right:10px;top:auto;bottom:56px;width:48px;height:52px}.layers button{height:36px;padding:0 7px;gap:5px;font-size:13px;white-space:nowrap}.layers button::before{width:12px}#genres button{padding:0 2px;font-size:13px}.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools label:first-child{grid-column:1/-1}.seg{grid-column:1/-1}.seg button{flex:1}#out.stack{grid-template-columns:minmax(0,1fr);gap:16px}.screen{order:-1;top:0;padding-top:6px;background:var(--room)}.pile{--pull:10px;padding-right:10px}.camera{left:auto;right:2px}.dvd.sel small{margin-right:46px}#beam.on{opacity:.6}}
 @media(max-width:560px){.face{min-height:0}.face strong{font-size:52px}}
 @media(prefers-reduced-motion:reduce){:root{transition:none}.dvd,#beam,.stop,.card,#web path{transition:none}.film.start{animation:none}}
 </style>
@@ -495,15 +493,8 @@ function areaScores(m) {
   const words = (links[slug(m)]?.themes) || [];
   return AREAS.map(a => words.reduce((n, w) => n + (a.words[w] || 0), 0) + (a.genres[m.genre] || 0) + (a.genres[m.genre2] || 0) * .5);
 }
-// Pushes overlapping boxes apart, the shortest way.
-function separate(list, gap) {
-  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
-    const a = list[i], b = list[j], dx = b.x - a.x, dy = b.y - a.y, px = (a.w + b.w) / 2 + gap - Math.abs(dx), py = (a.h + b.h) / 2 + gap - Math.abs(dy);
-    if (px <= 0 || py <= 0) continue;
-    if (px < py) { const k = px * .25 * (dx < 0 ? -1 : 1); a.x -= k; b.x += k; } else { const k = py * .25 * (dy < 0 ? -1 : 1); a.y -= k; b.y += k; }
-  }
-}
-const SLOT = 64, ROW = 206, SIDE = 9;
+// The street grid: room for a movie, from one street to the next, from a street to its posters, between areas and between bands of areas.
+const SLOT = 68, ROW = 224, SIDE = 13, GAP = 64, BAND = 84;
 // Divides an area's movies over roads, so that everything on a road has that road's theme or person in common.
 function pave(area, threads) {
   let left = [...area.on];
@@ -543,68 +534,86 @@ function pave(area, threads) {
   });
   roads.splice(0, roads.length, ...roads.filter(o => o.on.length));
   roads.forEach(o => { o.area = area; o.cols = Math.ceil(o.on.length / 2); o.len = Math.max(o.cols * SLOT + 10, (o.t ? say(o.t).length : 0) * 6.4 + 26); });
-  // Set the roads out in rows, long ones first.
-  const wide = Math.max(...roads.map(o => o.len), Math.sqrt(roads.reduce((n, o) => n + (o.len + 34) * ROW, 0) * 1.25));
-  area.rows = [];
-  roads.sort((a, b) => b.len - a.len).forEach(o => { let row = area.rows.find(l => l.used + o.len + 34 <= wide + 1); if (!row) area.rows.push(row = { used: -34, roads: [] }); row.roads.push(o); row.used += o.len + 34; });
-  area.w = Math.max(...area.rows.map(l => l.used)); area.h = area.rows.length * ROW - 26; area.roads = roads;
+  // Two streets per area, about equally long, so the whole city lines up.
+  area.rows = [[], []].slice(0, roads.length);
+  const used = l => l.reduce((n, o) => n + o.len + 30, -30);
+  roads.sort((a, b) => b.len - a.len).forEach(o => area.rows.reduce((a, b) => used(b) < used(a) ? b : a).push(o));
+  area.w = Math.max(...area.rows.map(used)); area.roads = roads;
 }
-// Puts the area's roads, and the movies along both sides of them, in place.
-function settle(area, turn) {
-  const cos = Math.cos(turn), sin = Math.sin(turn), at = (x, y) => ({ x: area.x + x * cos - y * sin, y: area.y + x * sin + y * cos });
+// Puts the area's roads, and the movies along both sides of them, in place. Every street fills the area's width.
+function settle(area) {
   area.rows.forEach((row, r) => {
-    const spare = Math.max(0, area.w - row.used), y = -area.h / 2 + 90 + r * ROW;
-    let x = -area.w / 2 + spare * (r % 2 ? .75 : .25);
-    row.roads.forEach(o => {
-      const bow = (r % 2 ? 1 : -1) * Math.min(12, o.len * .035), curve = u => at(x + o.len * u, y + bow * 4 * u * (1 - u) - bow / 2);
-      o.line = Array.from({ length: 13 }, (_, i) => curve(i / 12));
+    const y = area.top + r * ROW, room = area.w - 30 * (row.length - 1), even = row.every(o => o.len <= room / row.length), sum = row.reduce((n, o) => n + o.len, 0);
+    let x = area.left;
+    row.forEach(o => {
+      const len = even ? room / row.length : o.len * room / sum;
+      Object.assign(o, { x0: x, x1: x + len, y, len, line: [{ x, y }, { x: x + len, y }] });
       o.on.forEach((n, i) => {
-        const up = i % 2 === 0, side = Math.ceil((o.on.length - (up ? 0 : 1)) / 2), c = Math.floor(i / 2), u = (c + .5) / side, p = curve(u);
-        n.door = p; n.road = o; n.x = p.x; n.y = p.y + (up ? -1 : 1) * (SIDE + 3 + n.h / 2);
+        const up = i % 2 === 0, side = Math.ceil((o.on.length - (up ? 0 : 1)) / 2);
+        n.road = o; n.x = x + len * (Math.floor(i / 2) + .5) / side; n.y = y + (up ? -1 : 1) * (SIDE + 4 + n.h / 2); n.door = { x: n.x, y };
       });
-      x += o.len + 34;
+      x += len + 30;
     });
   });
-  // Plain lanes join the roads in a row, and the rows at alternating ends.
-  area.lanes = area.rows.flatMap(l => l.roads.slice(1).map((o, i) => [l.roads[i].line[12], o.line[0]])).concat(area.rows.slice(1).map((row, i) => { const a = area.rows[i].roads, b = row.roads; return i % 2 ? [a[0].line[0], b[0].line[0]] : [a.at(-1).line[12], b.at(-1).line[12]]; }));
+  area.x = area.left + area.w / 2;
+}
+// Lays the areas out in bands, and returns the bands.
+function zone(areas, tall) {
+  const bands = [];
+  [...areas].sort((a, b) => a.y - b.y).forEach(a => { const l = bands.at(-1); l && a.y - l.at(-1).y < 120 ? l.push(a) : bands.push([a]); });
+  const wide = b => b.reduce((n, a) => n + a.w + GAP, -GAP), most = Math.max(...bands.map(wide));
+  bands.forEach((b, i) => {
+    let x = (most - wide(b)) / 2;
+    b.sort((p, q) => p.x - q.x).forEach(a => { a.left = x; a.top = i * (2 * ROW + BAND); x += a.w + GAP; settle(a); });
+  });
+  return bands;
 }
 
-/* Finding the way between two movies without running over a poster */
-const CELL = 13;
-function grid(nodes, box) {
-  const w = Math.ceil(box.w / CELL) + 1, h = Math.ceil(box.h / CELL) + 1, cost = new Float32Array(w * h).fill(1);
-  const mark = (x0, y0, x1, y1, v) => { for (let y = Math.max(0, Math.ceil((y0 - box.y) / CELL)); y <= Math.min(h - 1, (y1 - box.y) / CELL); y++) for (let x = Math.max(0, Math.ceil((x0 - box.x) / CELL)); x <= Math.min(w - 1, (x1 - box.x) / CELL); x++) cost[y * w + x] = v; };
-  nodes.forEach(n => mark(n.x - n.w / 2 - 5, n.y - n.h / 2 - 5, n.x + n.w / 2 + 5, n.y + n.h / 2 + 5, 60));
-  nodes.forEach(n => n.road.line.forEach(p => mark(p.x - 6, p.y - 6, p.x + 6, p.y + 6, 1.25)));
-  return { w, h, cost, x: box.x, y: box.y };
+/* The road network, and the way between two movies on it */
+function network(bands) {
+  const spots = new Map(), at = (x, y) => { const id = `${Math.round(x)},${Math.round(y)}`; if (!spots.has(id)) spots.set(id, { id, x: Math.round(x), y: Math.round(y), to: [] }); return spots.get(id); };
+  // Joins neighboring points on one straight line.
+  const line = (points, rate, kind) => { const l = [...new Set(points)].sort((a, b) => a.x - b.x || a.y - b.y); l.slice(1).forEach((q, i) => { const p = l[i], e = { p, q, kind, rate, len: dist(p, q), used: 0 }; p.to.push(e); q.to.push(e); }); };
+  const all = bands.flat(), from = Math.min(...all.map(a => a.left)) - GAP / 2, to = Math.max(...all.map(a => a.left + a.w)) + GAP / 2, through = new Map(), base = [];
+  const cross = (y, x) => { if (!through.has(y)) through.set(y, []); const p = at(x, y); through.get(y).push(p); return p; };
+  bands.forEach((b, i) => {
+    const top = b[0].top, ys = [top - ROW / 2, top, top + ROW / 2, top + ROW, top + ROW * 1.5], sides = [b[0].left - GAP / 2, ...b.map(a => a.left + a.w + GAP / 2)];
+    // Avenues run between the areas, and up to the band above.
+    sides.forEach(x => line([...(i ? [cross(bands[i - 1][0].top + ROW * 1.5, x)] : []), ...ys.map((y, k) => k % 2 ? at(x, y) : cross(y, x))], 1, 'avenue'));
+    b.forEach(a => a.rows.forEach((row, r) => {
+      const y = top + r * ROW, stops = [at(a.left - GAP / 2, y), at(a.left + a.w + GAP / 2, y)];
+      row.forEach(o => {
+        // Side ways leave the street between the posters.
+        [0, 1].forEach(side => {
+          const on = o.on.filter((n, k) => k % 2 === side).map(n => n.x), cuts = [...on.slice(1).map((x, k) => (x + on[k]) / 2), o.x0 - 15, o.x1 + 15].filter(x => x > a.left - 5 && x < a.left + a.w + 5);
+          cuts.forEach(x => { const p = at(x, y); stops.push(p); line([p, cross(y + (side ? 1 : -1) * ROW / 2, x)], 1.15, 'side'); });
+        });
+        o.on.forEach(n => stops.push(at(n.door.x, y)));
+      });
+      line(stops, 1.5, 'street');
+    }));
+    b.forEach(a => { base.push(...a.rows.map((_, r) => [{ x: a.left - GAP / 2, y: top + r * ROW }, { x: a.left + a.w + GAP / 2, y: top + r * ROW }])); });
+    sides.forEach((x, k) => { if ([b[k - 1], b[k]].some(a => a?.rows.length > 1)) base.push([{ x, y: top }, { x, y: top + ROW }]); });
+    base.push(...b.flatMap(a => a.rows.length > 1 && a.rows[0].length > 1 && a.rows[1].length > 1 && Math.abs(a.rows[0][1].x0 - a.rows[1][1].x0) < 2 ? a.rows[0].slice(1).map(o => [{ x: o.x0 - 15, y: top }, { x: o.x0 - 15, y: top + ROW }]) : []));
+  });
+  through.forEach((l, y) => line([...l, ...[from, to].map(x => at(x, y)).filter(p => p.to.length)], 1, 'avenue'));
+  return { spots, base };
 }
-const STEPS = [[1, 0, 1], [1, 1, 1.414], [0, 1, 1], [-1, 1, 1.414], [-1, 0, 1], [-1, -1, 1.414], [0, -1, 1], [1, -1, 1.414]];
-function path(g, a, b) {
-  const spot = p => Math.min(g.h - 1, Math.max(0, Math.round((p.y - g.y) / CELL))) * g.w + Math.min(g.w - 1, Math.max(0, Math.round((p.x - g.x) / CELL)));
-  const s = spot(a), t = spot(b), tx = t % g.w, ty = (t / g.w) | 0, best = new Float32Array(g.w * g.h).fill(Infinity), from = new Int32Array(g.w * g.h).fill(-1), dir = new Int8Array(g.w * g.h).fill(-1), done = new Uint8Array(g.w * g.h);
-  const heap = [], up = (k, v) => { let i = heap.push([k, v]) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
-  const down = () => { const top = heap[0], end = heap.pop(); if (heap.length) { heap[0] = end; for (let i = 0; ;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[i][0] <= heap[c][0]) break; [heap[c], heap[i]] = [heap[i], heap[c]]; i = c; } } return top[1]; };
-  best[s] = 0; up(0, s);
-  while (heap.length) {
-    const c = down();
-    if (c === t) break;
-    if (done[c]) continue;
-    done[c] = 1;
-    const x = c % g.w, y = (c / g.w) | 0;
-    for (let d = 0; d < 8; d++) {
-      const nx = x + STEPS[d][0], ny = y + STEPS[d][1];
-      if (nx < 0 || ny < 0 || nx >= g.w || ny >= g.h) continue;
-      const n = ny * g.w + nx, bend = dir[c] < 0 ? 0 : Math.min((d - dir[c] + 8) % 8, (dir[c] - d + 8) % 8), k = best[c] + STEPS[d][2] * g.cost[n] + bend * .7;
-      if (k < best[n]) { best[n] = k; from[n] = c; dir[n] = d; const ax = Math.abs(nx - tx), ay = Math.abs(ny - ty); up(k + Math.max(ax, ay) + .414 * Math.min(ax, ay), n); }
-    }
+function path(a, b) {
+  const { spots } = map.net, find = n => spots.get(`${Math.round(n.door.x)},${Math.round(n.door.y)}`), s = find(a), t = find(b), best = new Map(), open = [{ p: s, k: 0, flat: true, e: null, prev: null }];
+  while (open.length) {
+    let i = 0;
+    for (let j = 1; j < open.length; j++) if (open[j].k < open[i].k) i = j;
+    const c = open.splice(i, 1)[0];
+    if (c.p === t) { const out = []; for (let n = c; n; n = n.prev) { out.push(n.p); if (n.e) n.e.used++; } return corners(out.reverse()); }
+    const id = c.p.id + c.flat;
+    if (best.has(id)) continue;
+    best.set(id, c.k);
+    c.p.to.forEach(e => { const q = e.p === c.p ? e.q : e.p, flat = e.p.y === e.q.y; if (!best.has(q.id + flat)) open.push({ p: q, k: c.k + e.len * e.rate * (e.used ? 1.2 : 1) + (flat === c.flat ? 0 : 30), flat, e, prev: c }); });
   }
-  const cells = [];
-  for (let c = t; c >= 0; c = from[c]) cells.push(c);
-  cells.reverse();
-  const pts = cells.map(c => ({ x: g.x + (c % g.w) * CELL, y: g.y + ((c / g.w) | 0) * CELL }));
-  // Keep only the corners.
-  return [{ x: a.x, y: a.y }, ...pts.slice(1, -1).filter((p, i, all) => { const l = pts[i], r = pts[i + 2]; return (p.x - l.x) * (r.y - p.y) !== (p.y - l.y) * (r.x - p.x); }), { x: b.x, y: b.y }];
+  return [a.door, b.door];
 }
+const corners = l => l.filter((p, i) => !i || i === l.length - 1 || !(l[i - 1].x === p.x && p.x === l[i + 1].x) && !(l[i - 1].y === p.y && p.y === l[i + 1].y));
 // Connects the movies on a line with the least amount of road.
 function route(on) {
   const left = on.slice(1).map(n => ({ n, from: on[0] })), out = [];
@@ -616,16 +625,9 @@ function route(on) {
   }
   return out;
 }
-// The way from one movie to another, remembered for next time. Ways used before cost a little more, so roads spread out.
-function way(a, b) {
-  const id = `${map.nodes.indexOf(a)}-${map.nodes.indexOf(b)}`;
-  return map.ways[id] ??= path(map.grid, a.door, b.door);
-}
-const drive = t => t.path ??= t.route.map(([a, b]) => {
-  const pts = way(a, b), g = map.grid;
-  pts.slice(1).forEach((p, i) => { const q = pts[i], n = Math.ceil(dist(p, q) / CELL); for (let k = 0; k <= n; k++) { const c = Math.round((q.y + (p.y - q.y) * k / n - g.y) / CELL) * g.w + Math.round((q.x + (p.x - q.x) * k / n - g.x) / CELL); if (g.cost[c] < 3) g.cost[c] += .35; } });
-  return pts;
-});
+// The way from one movie to another, remembered for next time. Ways that are taken cost a little more, so roads spread out.
+const way = (a, b) => map.ways[`${map.nodes.indexOf(a)}-${map.nodes.indexOf(b)}`] ??= path(a, b);
+const drive = t => t.path ??= t.route.map(([a, b]) => way(a, b));
 
 // The land around one movie: a circle, cut halfway to each neighbor. Each side remembers the neighbor behind it.
 function land(node, nodes, reach) {
@@ -658,24 +660,23 @@ function survey(tall) {
 
   const used = areas.filter(a => a.on.length);
   used.forEach(a => { pave(a, threads); a.roads.forEach(o => { if (o.t?.kind === 'local') { threads.push(o.t); o.on.forEach(n => n.threads.push(o.t)); } }); });
-  used.forEach(a => { a.home = [a.x, a.y] = [a.x * 1.25, a.y * 1.3]; });
-  for (let i = 0; i < 500; i++) { if (i < 400) used.forEach(a => { a.x += (a.home[0] - a.x) * .01; a.y += (a.home[1] - a.y) * .01; }); separate(used, 58); }
-  used.forEach((a, i) => settle(a, [-.07, .05, -.04, .08, .06, -.05, .03, -.06, .04, .07, -.03, .05, -.08][i % 13]));
+  const bands = zone(used, tall);
 
   const box = bounds(nodes, 100);
-  box.y -= tall ? 90 : 0; box.h += tall ? 200 : 40;
+  box.y -= tall ? 170 : 20; box.h += tall ? 420 : 100;
+  const net = network(bands);
   threads.forEach(t => t.route = route(t.on));
-  nodes.forEach(n => n.land = land(n, nodes, 112));
-  return { nodes, threads, areas: used, box, tall, at, ways: {}, grid: grid(nodes, box), parks: parks(nodes, used) };
+  nodes.forEach(n => n.land = land(n, nodes, 132));
+  return { nodes, threads, areas: used, box, tall, at, ways: {}, net, parks: parks(nodes, used, net) };
 }
 // Green spots where there is room on land.
-function parks(nodes, areas) {
-  const box = bounds(nodes, 60), found = [], roads = areas.flatMap(a => [...a.roads.flatMap(o => o.line), ...a.lanes.flatMap(([p, q]) => [0, .25, .5, .75, 1].map(u => ({ x: p.x + (q.x - p.x) * u, y: p.y + (q.y - p.y) * u })))]), names = areas.map(a => ({ x: a.x, y: Math.min(...a.on.map(n => n.y - n.h / 2)) - 18 }));
+function parks(nodes, areas, net) {
+  const box = bounds(nodes, 60), found = [], roads = [...net.spots.values()].flatMap(p => p.to.filter(e => e.p === p && e.kind !== 'side').flatMap(e => Array.from({ length: Math.ceil(e.len / 16) + 1 }, (_, i, l) => ({ x: p.x + (e.q.x - p.x) * i / (Math.ceil(e.len / 16) || 1), y: p.y + (e.q.y - p.y) * i / (Math.ceil(e.len / 16) || 1) })))), names = areas.map(a => ({ x: a.x, y: Math.min(...a.on.map(n => n.y - n.h / 2)) - 18 }));
   for (let x = box.x; x < box.x + box.w; x += 16) for (let y = box.y; y < box.y + box.h; y += 16) {
     const p = { x, y }, by = o => Math.abs(o.x - x) < 130 && Math.abs(o.y - y) < 130, close = nodes.filter(by), near = Math.min(...close.map(n => dist(n, p)));
-    if (near > 88 || near < 40) continue;
-    const r = Math.min(34, ...close.map(n => Math.hypot(Math.max(0, Math.abs(n.x - x) - n.w / 2), Math.max(0, Math.abs(n.y - y) - n.h / 2)) - 7), ...roads.filter(by).map(o => dist(o, p) - 16), ...names.map(o => Math.hypot(Math.max(0, Math.abs(o.x - x) - 110), Math.max(0, Math.abs(o.y - y) - 14)) - 4));
-    if (r > 15) found.push({ x, y, r });
+    if (near > 110 || near < 40) continue;
+    const r = Math.min(34, ...close.map(n => Math.hypot(Math.max(0, Math.abs(n.x - x) - n.w / 2), Math.max(0, Math.abs(n.y - y) - n.h / 2)) - 7), ...roads.filter(by).map(o => dist(o, p) - 13), ...names.map(o => Math.hypot(Math.max(0, Math.abs(o.x - x) - 110), Math.max(0, Math.abs(o.y - y) - 14)) - 4));
+    if (r > 13) found.push({ x, y, r });
   }
   const out = [];
   found.sort((a, b) => b.r - a.r).forEach(p => { if (out.length < 16 && out.every(o => dist(o, p) > 190)) out.push(p); });
@@ -693,16 +694,16 @@ function kin(node, count) {
 
 const pt = p => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
 // A road through these points, with rounded corners.
-const street = p => p.length < 3 ? `M${p.map(pt).join('L')}` : `M${pt(p[0])}` + p.slice(1, -1).map((c, i) => { const a = p[i], b = p[i + 2], da = dist(a, c) || 1, db = dist(c, b) || 1, r = Math.min(16, da / 2, db / 2); return `L${pt({ x: c.x + (a.x - c.x) * r / da, y: c.y + (a.y - c.y) * r / da })}Q${pt(c)} ${pt({ x: c.x + (b.x - c.x) * r / db, y: c.y + (b.y - c.y) * r / db })}`; }).join('') + `L${pt(p.at(-1))}`;
+const street = p => p.length < 3 ? `M${p.map(pt).join('L')}` : `M${pt(p[0])}` + p.slice(1, -1).map((c, i) => { const a = p[i], b = p[i + 2], da = dist(a, c) || 1, db = dist(c, b) || 1, r = Math.min(12, da / 2, db / 2); return `L${pt({ x: c.x + (a.x - c.x) * r / da, y: c.y + (a.y - c.y) * r / da })}Q${pt(c)} ${pt({ x: c.x + (b.x - c.x) * r / db, y: c.y + (b.y - c.y) * r / db })}`; }).join('') + `L${pt(p.at(-1))}`;
 const smooth = p => `M${pt(p[0])}` + p.slice(1).map(q => `L${pt(q)}`).join('');
-// Points along a road, for its name.
-function along(p, u) { let d = u * p.slice(1).reduce((n, q, i) => n + dist(p[i], q), 0); for (let i = 1; i < p.length; i++) { const l = dist(p[i - 1], p[i]); if (d <= l && l) return { x: p[i - 1].x + (p[i].x - p[i - 1].x) * d / l, y: p[i - 1].y + (p[i].y - p[i - 1].y) * d / l }; d -= l; } return p.at(-1); }
 const thumb = (m, size) => { const p = posters[slug(m)]?.poster; return /^\/[\w.-]+$/.test(p ?? '') ? `https://image.tmdb.org/t/p/${size}${p}` : ''; };
 
 // Splits a name into two lines of about the same length.
 const fold = t => { const cut = [...t].map((c, i) => c === ' ' ? i : -1).filter(i => i > 0).sort((a, b) => Math.abs(a - t.length / 2) - Math.abs(b - t.length / 2))[0]; return [t.slice(0, cut), t.slice(cut + 1)]; };
 // A soft, uneven round shape for a park.
 const blob = ({ x, y, r }) => { const p = Array.from({ length: 9 }, (_, i) => { const k = r * (.86 + .14 * Math.sin(i * 2.3 + x)); return { x: x + k * Math.cos(i / 4.5 * Math.PI), y: y + k * Math.sin(i / 4.5 * Math.PI) }; }), mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }); return `M${pt(mid(p[8], p[0]))}` + p.map((q, i) => `Q${pt(q)} ${pt(mid(q, p[(i + 1) % 9]))}`).join('') + 'Z'; };
+// A road's name, painted on the road. It shows once it fits.
+const sign = (t, x, y, len, up) => `<text class="sign" data-min="${(say(t).length * 5.6 / (len - 6)).toFixed(3)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})${up ? ' rotate(-90)' : ''}" dy=".35em">${esc(say(t))}</text>`;
 function drawMap() {
   const tall = phone.matches;
   if (!map || map.tall !== tall) { map = survey(tall); map.cam = null; if (spot?.node) spot.node = map.at.get(spot.node.m); if (spot?.thread) spot.thread = map.threads.find(t => t.id === spot.thread.id); if (spot?.area) spot.area = map.areas.find(a => a.name === spot.area.name); }
@@ -713,14 +714,15 @@ function drawMap() {
     <g>${areas.map((a, i) => `<path class="area" data-area="${i}" style="--h:${a.hue}" d="${a.on.map(n => `M${n.land.map(pt).join('L')}Z`).join('')}"/>`).join('')}</g>
     <path class="surf" d="${borders.filter(b => !b.p.side).map(b => `M${pt(b.p)}L${pt(b.q)}`).join('')}"/><path class="coast" d="${borders.filter(b => !b.p.side).map(b => `M${pt(b.p)}L${pt(b.q)}`).join('')}"/><path class="border" d="${borders.filter(b => b.p.side).map(b => `M${pt(b.p)}L${pt(b.q)}`).join('')}"/>
     <g class="parks">${map.parks.map(p => `<path d="${blob(p)}"/><path class="trees" d="${[[-.4, .1], [.05, -.35], [.4, .2]].map(([x, y]) => `M${pt({ x: p.x + x * p.r, y: p.y + y * p.r + 5 })}v-4m-5 0h10l-5 -9z`).join('')}"/>`).join('')}</g>
-    ${['casing', 'paved'].map(c => `<path class="lane ${c}" d="${areas.flatMap(a => a.lanes).map(smooth).join('')}"/>`).join('')}
     <g id="web"></g>
-    <g>${roads.map((o, i) => `<g class="road" ${o.t ? `data-thread="${esc(o.t.id)}"` : ''}><path class="casing" d="${smooth(o.line)}"/><path class="paved" id="road-${i}" d="${smooth(o.line)}"/></g>`).join('')}</g>
+    ${['casing', 'paved'].map(c => `<path class="street ${c}" d="${map.net.base.map(smooth).join('')}"/>`).join('')}
+    <g>${roads.map(o => `<g class="road" ${o.t ? `data-thread="${esc(o.t.id)}"` : ''}><path class="paved" d="${smooth(o.line)}"/></g>`).join('')}</g>
+    <path class="crossing" d="${areas.flatMap(a => a.rows.flatMap(l => l.slice(1).map(o => o.x0 - 15).map(x => `M${x.toFixed(1)} ${l[0].y - 11}v22`))).join('')}"/>
     <g id="lit"></g>
-    <g>${roads.map((o, i) => o.t ? `<text class="sign" data-min="${(say(o.t).length * 5.3 / (o.len - 8)).toFixed(2)}"><textPath href="#road-${i}" startOffset="50%"><tspan dy=".34em">${esc(say(o.t))}</tspan></textPath></text>` : '').join('')}</g>
+    <g>${roads.map(o => o.t ? sign(o.t, (o.x0 + o.x1) / 2, o.y, o.len) : '').join('')}</g><g id="names"></g>
     <g>${nodes.map((n, i) => { const src = thumb(n.m, 'w154'); return `<g class="stop" data-n="${i}" tabindex="0" role="button" aria-label="${esc(n.m.title)}, ${n.m.year ?? 'year unknown'}, ${f1(n.m.rating)}" transform="translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})"><path class="shade" d="M${-n.w / 2 - 1} ${n.h / 2 + 3}h${n.w + 5}v${-n.h - 1}"/><g class="card"><rect x="${-n.w / 2 - 2}" y="${-n.h / 2 - 2}" width="${n.w + 4}" height="${n.h + 4}" rx="3" fill="${colorOf(n.m.genre)}"/>${src ? `<image href="${src}" x="${-n.w / 2}" y="${-n.h / 2}" width="${n.w}" height="${n.h}" preserveAspectRatio="xMidYMid slice"/>` : ''}</g><text class="name" y="${n.h / 2 - 3}">${esc(n.m.title.length > 24 ? n.m.title.slice(0, 22).trim() + '…' : n.m.title)}</text></g>`; }).join('')}</g>
-    <g id="tags"></g><path id="pin" d="M0 0C-5 -11 -13 -16 -13 -26a13 13 0 0 1 26 0C13 -16 5 -11 0 0zM0 -31a5 5 0 1 0 .01 0z" hidden/>
-    <g>${areas.map((a, i) => { const top = Math.min(...a.on.map(n => n.y - n.h / 2)); const x = a.on.reduce((s, n) => s + n.x, 0) / a.on.length; return `<text class="place" aria-label="${esc(a.name)}, ${plural(a.on.length)}" data-area="${i}" tabindex="0" role="button" x="${x.toFixed(1)}" y="${(top - 22).toFixed(1)}">${tall && a.name.length > 10 && a.name.includes(' ') ? fold(a.name).map((l, j) => `<tspan x="${x.toFixed(1)}" dy="${j ? 1 : -.5}em">${esc(l)}</tspan>`).join('') : esc(a.name)}</text>`; }).join('')}</g>
+    <path id="pin" d="M0 0C-5 -11 -13 -16 -13 -26a13 13 0 0 1 26 0C13 -16 5 -11 0 0zM0 -31a5 5 0 1 0 .01 0z" hidden/>
+    <g>${areas.map((a, i) => { const top = Math.min(...a.on.map(n => n.y - n.h / 2)); const x = a.on.reduce((s, n) => s + n.x, 0) / a.on.length; return `<text class="place" aria-label="${esc(a.name)}, ${plural(a.on.length)}" data-area="${i}" tabindex="0" role="button" x="${x.toFixed(1)}" y="${(top - 22).toFixed(1)}">${a.name.length * (tall ? 40 : 25) > a.w + 40 && a.name.includes(' ') ? fold(a.name).map((l, j) => `<tspan x="${x.toFixed(1)}" dy="${j ? .95 : -.6}em">${esc(l)}</tspan>`).join('') : esc(a.name)}</text>`; }).join('')}</g>
     </g></svg><svg class="compass" viewBox="-40 -46 80 86" aria-hidden="true"><circle r="24"/><path d="M0 -34 6 -6 34 0 6 6 0 34 -6 6 -34 0 -6 -6z"/><path class="north" d="M0 -34 6 -6H-6z"/><text y="-37">N</text></svg><div class="zoom"><button data-zoom="1.6" aria-label="Zoom in">+</button><button data-zoom=".625" aria-label="Zoom out">−</button><button data-zoom="0" class="whole">Whole map</button></div>
     <div class="layers" role="group" aria-label="Lines to show">${Object.entries(LAYERS).map(([k, [name]]) => [k, [name, KINDS[k][1]]]).map(([k, [name, c]]) => `<button data-layer="${k}" aria-pressed="${layers[k]}" style="--k:${c}">${name}</button>`).join('')}</div></div><aside class="guide" aria-live="polite"></aside></div>`;
   if (map.cam) moveTo(map.cam); else whole();
@@ -740,7 +742,7 @@ function moveTo(c) {
   $('map').classList.toggle('near', k > 1.25);
   $('map').classList.toggle('roam', k > least * 1.02);
   // A road shows its name once the name fits on it.
-  document.querySelectorAll('.sign').forEach(t => t.classList.toggle('fits', k * 11 / 10 >= +t.dataset.min));
+  document.querySelectorAll('.sign').forEach(t => t.classList.toggle('fits', k >= +t.dataset.min * .9));
 }
 // Leaves room for the buttons along the edge.
 function fitBox(b, most = 3, edge = 54) { const s = stage(), top = map.tall ? edge : 0, high = s.height - edge - top, k = Math.min(most, s.width / b.w, high / b.h); return { k, x: s.width / 2 - (b.x + b.w / 2) * k, y: top + high / 2 - (b.y + b.h / 2) * k }; }
@@ -796,23 +798,34 @@ function light(zoom) {
   }
   // The highways, with their names where there is room.
   const big = Object.keys(LAYERS).filter(k => layers[k]).flatMap(k => threads.filter(t => t.kind === k && t.on.length >= LAYERS[k][1])), z = zoom || map.cam.k;
-  const lay = (t, d) => `<g class="highway" data-thread="${esc(t.id)}" style="--k:${KINDS[t.kind][2]}"><path class="casing" d="${d}"/><path class="paved" d="${d}"/></g>`;
+  const lay = (t, d) => `<g class="highway" data-thread="${esc(t.id)}" style="--k:${KINDS[t.kind][1]}"><path class="casing" d="${d}"/><path class="paved" d="${d}"/></g>`;
   $('web').innerHTML = big.map(t => lay(t, drive(t).map(street).join(''))).join('');
-  $('lit').innerHTML = trips.map(([p, t]) => lay(t, street(p))).join('');
-  // Each road's name goes where it covers no poster and no other name.
-  const named = new Map(), taken = nodes.filter(n => !spot || lit.has(n)).map(n => [n.x, n.y, n.w / 2, n.h / 2]).concat([...document.querySelectorAll('.place')].map(p => [+p.getAttribute('x'), +p.getAttribute('y') - 5 / z, p.textContent.length * 5.6 / z, 10 / z]));
-  (spot ? trips : big.flatMap(t => drive(t).map(p => [p, t]))).forEach(([p, t]) => named.set(t, [...(named.get(t) || []), p]));
-  $('tags').innerHTML = [...named].map(([t, ways]) => {
-    const half = (say(t).length * 3.1 + 7) / z, tallness = 9 / z;
-    const free = ways.sort((a, b) => dist(b[0], b.at(-1)) - dist(a[0], a.at(-1))).slice(0, 6).flatMap(p => [.5, .4, .6, .3, .7, .2, .8].map(u => along(p, u))).find(c => c.x - half > map.box.x + 12 && c.x + half < map.box.x + map.box.w - 12 && taken.every(([p, q, w, h]) => Math.abs(p - c.x) > w + half || Math.abs(q - c.y) > h + tallness));
-    if (!free) return '';
-    taken.push([free.x, free.y, half, tallness]);
-    return `<g class="tag" data-thread="${esc(t.id)}" style="--k:${KINDS[t.kind][2]}"><rect x="${free.x - half}" y="${free.y - tallness}" width="${half * 2}" height="${tallness * 2}" rx="${4 / z}"/><text x="${free.x.toFixed(1)}" y="${free.y.toFixed(1)}" style="font-size:${12.5 / z}px">${esc(say(t))}</text></g>`;
+  $('lit').innerHTML = [...new Set(trips.map(x => x[1]))].map(t => lay(t, trips.filter(x => x[1] === t).map(x => street(x[0])).join(''))).join('');
+  // Each highway's name is painted on its longest stretches that have no other name yet, away from the streets.
+  const named = new Map(), taken = [...document.querySelectorAll('.place')].filter(() => !spot).map(p => ({ x: +p.getAttribute('x'), y: +p.getAttribute('y') - 6 / z, w: (p.querySelector('tspan') ? 9 : p.textContent.length) * 5.8 / z, h: (p.querySelector('tspan') ? 20 : 12) / z })), streets = new Set(map.areas.flatMap(a => a.roads.map(o => o.y)));
+  [...trips, ...big.filter(t => t !== spot?.thread).flatMap(t => drive(t).map(p => [p, t]))].forEach(([p, t]) => named.set(t, [...(named.get(t) || []), ...p.slice(1).map((q, i) => [p[i], q])]));
+  $('names').innerHTML = [...named].map(([t, parts]) => {
+    const need = Math.max(say(t).length * 6.6, say(t).length * 5.6 / z) + 14, done = [];
+    parts.filter(([a, b]) => dist(a, b) > need && !(a.y === b.y && streets.has(a.y))).sort((p, q) => dist(...q) - dist(...p)).forEach(([a, b]) => {
+      const up = a.x === b.x, len = dist(a, b);
+      if (done.length > 2) return;
+      // Between two crossings if it fits there.
+      const clear = u => up && [...streets].some(y => Math.abs(y - (a.y + (b.y - a.y) * u)) < need / 2 + 10) ? 1 : 0;
+      const blocks = up ? [...streets].sort((p, q) => p - q).flatMap((y, i, l) => i ? [((y + l[i - 1]) / 2 - a.y) / (b.y - a.y)] : []).filter(u => u > 0 && u < 1) : [];
+      for (const u of [...blocks, .5, .3, .7, .15, .85].sort((p, q) => clear(p) - clear(q))) {
+        const x = a.x + (b.x - a.x) * u, y = a.y + (b.y - a.y) * u, box = { x, y, w: (up ? 20 : need) / 2, h: (up ? need : 20) / 2 };
+        if (Math.min(u, 1 - u) * len < need / 2 || taken.some(o => Math.abs(o.x - x) < o.w + box.w && Math.abs(o.y - y) < o.h + box.h) || done.some(o => dist(o, box) < 420)) continue;
+        taken.push(box); done.push({ x, y, s: sign(t, x, y, need, up) });
+        return;
+      }
+    });
+    return done.map(o => o.s).join('');
   }).join('');
   const pin = $('pin'), n = spot?.node;
   pin.toggleAttribute('hidden', !n);
   if (n) pin.setAttribute('transform', `translate(${n.x} ${n.y - n.h * .625 + 4}) scale(${1 / z})`);
   $('map').classList.toggle('focus', !!spot);
+  moveTo(map.cam);
   $('map').classList.toggle('sift', !spot && filtered);
   document.querySelectorAll('.stop').forEach((g, i) => { const n = nodes[i]; g.classList.toggle('dim', spot ? !lit.has(n) : filtered && !on.has(n.m)); g.classList.toggle('here', spot?.node === n); });
   document.querySelectorAll('.road').forEach((g, i) => { const o = map.areas.flatMap(a => a.roads)[i]; g.classList.toggle('here', !!spot?.thread && o.t === spot.thread); });
@@ -823,7 +836,7 @@ function light(zoom) {
 }
 function go(to, move = true) {
   spot = to;
-  const aim = to?.area ? fitBox(bounds([...to.area.on, ...to.area.roads.flatMap(o => o.line.map(p => ({ ...p, w: 20, h: 20 })))], 24)) : to?.thread ? fitBox(bounds(to.thread.on, 50), 1.8) : to?.node ? fitBox(bounds([to.node, ...kin(to.node, 8).map(x => x.o)], 40), 2) : null;
+  const aim = to?.area ? fitBox(bounds([...to.area.on, ...to.area.roads.flatMap(o => o.line.map(p => ({ ...p, w: 20, h: 20 }))), { x: to.area.x, y: to.area.top - 118, w: 20, h: 20 }], 24)) : to?.thread ? fitBox(bounds(to.thread.on, 50), 1.8) : to?.node ? fitBox(bounds([to.node, ...kin(to.node, 8).map(x => x.o)], 40), 2) : null;
   light(aim?.k);
   if (move) aim ? fly(aim) : whole(true);
 }

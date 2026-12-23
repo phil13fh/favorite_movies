@@ -237,7 +237,7 @@ function build({ sheets }) {
 
 /* ---------- Look ---------- */
 const COLORS = { Drama: '#8f1d2c', Comedy: '#f2b632', Horror: '#1d1d22', 'Sci-Fi': '#2f7fd0', Crime: '#5b6470', Thriller: '#d9481f', Action: '#e8e2d0', Adventure: '#3f8f4f', Musical: '#e88aa8', Western: '#a9632b', Mystery: '#5a3a86', Fantasy: '#79c4b8', Biography: '#c9a27a', Romance: '#d13d6b', Sports: '#1f5fa8',
-  // Only used as a second genre so far, so these show on the buttons and not on the DVDs.
+  // Only used as a second genre so far. They appear once a movie has one as its first genre.
   History: '#7a5c3a', 'Dark comedy': '#b07d12', Sad: '#4f6fa3', Documentary: '#2f8f8a', 'Kung-Fu': '#c23b22', Epic: '#6b7f2a', War: '#4a5a3c', Comic: '#c74fa0', 'Fucked-Up': '#7d1f5e' };
 // Icons from Material Design Icons (pictogrammers.com), Apache License 2.0. A genre with no icon here shows its name.
 const ICONS = {
@@ -302,7 +302,7 @@ function row(m, i, get) {
 }
 function draw() {
   const q = key($('q').value), dec = $('decade').value, s = $('sort').value, p = plan(s);
-  shown = movies.filter(m => (!genre || m.genre === genre || m.genre2 === genre) && (!dec || m.year && Math.floor(m.year / 10) * 10 === +dec) && (!q || key(`${m.title} ${m.genre} ${m.genre2}`).includes(q))).sort(p.cmp);
+  shown = movies.filter(m => (!genre || m.genre === genre) && (!dec || m.year && Math.floor(m.year / 10) * 10 === +dec) && (!q || key(`${m.title} ${m.genre} ${m.genre2}`).includes(q))).sort(p.cmp);
   const groups = [], scored = p.get ? shown.filter(m => p.get(m) != null).length : 0;
   const range = items => { const a = p.get && p.get(items[0][0]); return a == null ? '' : `, ${f1(a)} to ${f1(p.get(items.at(-1)[0]))}`; };
   shown.forEach((m, i) => { const g = p.group(m, i, scored); if (groups.at(-1)?.g !== g) groups.push({ g, items: [] }); groups.at(-1).items.push([m, i]); });
@@ -371,7 +371,7 @@ function open(i) {
 // Splits the genres into rows that each fill the full width, so the legend is a rectangle for any number of genres.
 let tiles = [];
 function layLegend() {
-  const width = $('genres').clientWidth, fit = Math.max(1, Math.floor(width / (width < 600 ? 56 : 90)));
+  const width = $('genres').clientWidth, fit = Math.max(1, Math.floor(width / (width < 600 ? 56 : 74)));
   let rows = Math.ceil(tiles.length / fit);
   // Take one or two more rows if that makes every row the same length.
   for (let k = rows; k <= rows + 2; k++) if (tiles.length % k === 0) { rows = k; break; }
@@ -399,7 +399,7 @@ function start(book) {
   picked = top ?? null;
   $('decade').innerHTML = '<option value="">All</option>' + [...new Set(movies.filter(m => m.year).map(m => Math.floor(m.year / 10) * 10))].sort((a, b) => b - a).map(d => `<option value="${d}">${d}s</option>`).join('');
   const n = {};
-  movies.forEach(m => new Set([m.genre, m.genre2]).forEach(g => g && (n[g] = (n[g] || 0) + 1)));
+  movies.forEach(m => m.genre && (n[m.genre] = (n[m.genre] || 0) + 1));
   tiles = Object.keys(n).sort((a, b) => n[b] - n[a] || a.localeCompare(b)).map(g => `<button data-g="${esc(g)}" aria-label="${esc(g)}" style="--c:${colorOf(g)}">${ICONS[g] ? `<svg viewBox="-1.5 -1.5 27 27" aria-hidden="true"><path d="${ICONS[g]}"/></svg>` : esc(g)}</button>`);
   layLegend();
   draw();

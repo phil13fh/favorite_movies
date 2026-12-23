@@ -88,20 +88,45 @@ section h2 span{font:500 15px/1.2 Barlow,system-ui,sans-serif;color:var(--soft)}
 .film .face strong{grid-column:2;grid-row:1/3;margin:0;align-self:center;font-size:36px;text-align:end}.film .face strong small{font-size:13px}
 .film .info{padding:0 12px 10px}.film dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.film dt{font-size:13px}.film dt small{display:none}
 }
-table{width:100%;border-collapse:collapse;margin-bottom:28px}
-th{font-size:14px;font-weight:500;color:var(--soft);text-align:end;padding:6px 8px}
-td{border-top:1px solid var(--line);padding:6px 8px;text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
-th:first-child,td:first-child{text-align:start;padding-inline-start:0;white-space:normal}
-td button{border:0;border-inline-start:8px solid var(--c);background:none;text-align:start;padding:3px 0 3px 12px;font-weight:600;min-height:44px}
-td button small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
-td.r{font:700 20px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.atlas{display:grid;grid-template-columns:minmax(0,1fr) 330px;height:clamp(560px,86vh,980px);border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:#0b0d12}
+.chart{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#1b2230,#0b0d12 75%)}
+#map{display:block;width:100%;height:100%;cursor:default;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#map.roam{cursor:grab;touch-action:none}#map.held{cursor:grabbing}
+.area{fill:oklch(.33 .062 var(--h));stroke:oklch(.33 .062 var(--h));stroke-width:.8;cursor:pointer;transition:fill .3s,stroke .3s}
+.area:hover,.area.here{fill:oklch(.38 .075 var(--h));stroke:oklch(.38 .075 var(--h))}
+.coast,.border{fill:none;stroke:#fdf3dc;vector-effect:non-scaling-stroke;pointer-events:none;stroke-linecap:round}
+.coast{stroke-width:1.5;opacity:.55}.border{stroke-width:1.2;stroke-dasharray:1 5;opacity:.6}
+#web,#lit{fill:none;stroke-linecap:round}#web path,#lit path{pointer-events:none}#web .reach,#lit .glow{pointer-events:stroke;cursor:pointer}
+#web path{stroke-width:1.3;opacity:.62;vector-effect:non-scaling-stroke;transition:opacity .3s}.sift #web path{opacity:.12}.focus #web path{opacity:.05}#web .reach{stroke-width:9;opacity:0!important}#web g:hover path{stroke-width:3;opacity:1}#web g:hover .reach{stroke-width:9}.focus #web .reach{pointer-events:none}
+#lit path{stroke-width:2.6;vector-effect:non-scaling-stroke}#lit .glow{stroke-width:9;opacity:.25}
+.stop{cursor:pointer;transition:opacity .3s}.stop.dim{opacity:.2}
+.card{transition:transform .2s}.stop:hover .card,.stop:focus-visible .card{transform:scale(1.18)}.stop.here .card{transform:scale(1.25)}
+.stop.here rect{stroke:#fdf3dc;stroke-width:4}.stop:focus-visible{outline:none}.stop:focus-visible rect{stroke:var(--hot);stroke-width:4}
+#map text{font-family:"Barlow Condensed","Arial Narrow",sans-serif;text-anchor:middle;fill:#fdf3dc;stroke:#0b0d12;paint-order:stroke fill;stroke-linejoin:round}
+.name{display:none;font-size:calc(13px/var(--z));font-weight:600;stroke-width:calc(3px/var(--z));dominant-baseline:hanging;pointer-events:none}
+.near .name{display:block}
+#map .place{font:400 calc(17px/var(--z)) "Bowlby One",Impact,sans-serif;stroke-width:calc(5px/var(--z));cursor:pointer}.focus .place{opacity:.45}.place:hover,.place.here{opacity:1!important}.place.off{display:none}.place:focus-visible{outline:none;fill:var(--hot)!important}
+#map .tag{dominant-baseline:central;font-size:calc(15px/var(--z));font-weight:700;stroke-width:calc(5px/var(--z));fill:var(--k);cursor:pointer}
+.zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.zoom button{min-width:40px;height:36px;border:1px solid #fdf3dc66;border-radius:6px;background:#0b0d12d9;font-size:20px;line-height:1;font-weight:600}.zoom .whole{font-size:14px;padding:0 12px}
+.layers{position:absolute;left:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px}
+.layers button{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid #fdf3dc66;border-radius:6px;background:#0b0d12d9;font-size:14px}
+.layers button::before{content:"";width:18px;height:4px;border-radius:2px;background:var(--k)}.layers [aria-pressed=false]{color:#fdf3dc99}.layers [aria-pressed=false]::before{background:none;box-shadow:inset 0 0 0 1px var(--k)}
+.guide{overflow:auto;padding:18px 18px 24px;background:var(--deep);border-left:2px solid var(--ink);font-size:15px;line-height:1.4}
+.guide h2{margin:0 0 8px;font:400 23px/1.15 "Bowlby One",Impact,sans-serif;overflow-wrap:break-word}
+.guide h3{margin:20px 0 8px;font:700 19px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}.guide p{margin:0 0 10px;color:var(--soft)}
+.guide .kind{margin:0;color:var(--k);font-weight:600}
+.back{margin:-8px 0 8px;padding:8px 0;border:0;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{min-height:32px;padding:3px 10px;border:1px solid var(--k);border-radius:6px;background:none;color:var(--ink);font-size:14px;text-align:start}.chip:hover{background:color-mix(in srgb,var(--k) 25%,#0000)}.chip small{color:var(--k);font-weight:600}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;margin-bottom:12px}.hero img{width:104px;border-radius:3px}.hero strong{font:400 34px/1 "Bowlby One",Impact,sans-serif}.hero h2{font-size:20px}
+.play{width:100%;height:44px;margin-bottom:12px;border:0;border-radius:6px;background:var(--ink);color:var(--deep);font-weight:600}
+.mini{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:5px 0;border:0;border-top:1px solid var(--line);background:none;text-align:start}.mini:hover b{text-decoration:underline}
+.mini img,.mini i{display:block;width:34px;height:51px;object-fit:cover;border-radius:2px}.mini b{display:block;font-weight:600;line-height:1.2}.mini small{display:block;color:var(--soft);font-size:13px;line-height:1.25}.mini em{font:700 19px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+@media(max-width:1000px){.atlas{grid-template-columns:minmax(0,1fr) 270px}}
 #msg{max-width:60ch;padding:32px 0;font-size:18px}
 footer{background:#0006;padding:20px var(--gutter) 28px;color:var(--soft);font-size:15px}
 footer p{margin:0;max-width:75ch}
 #credit{display:flex;align-items:center;gap:12px;margin-top:14px}#credit img{height:14px;width:auto;flex:none}
-dialog{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:8px;background:var(--ink);color:#1c2a2b;overflow:auto}
-dialog::backdrop{background:#000c}
-.box{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
 .face{background:var(--c);color:var(--t);padding:26px 22px;display:flex;flex-direction:column;gap:14px;min-height:430px;box-shadow:inset 8px 0 0 #ffffff33,inset -8px 0 0 #00000022}
 .face h2{margin:0;font:400 clamp(24px,4vw,32px)/1.08 "Bowlby One",Impact,sans-serif;overflow-wrap:break-word}
 .face p{margin:0;font-weight:500}
@@ -118,9 +143,9 @@ dt{font-size:15px}dt small{color:#58696a;font-size:14px}
 dd{margin:0;text-align:end;font-weight:600;font-variant-numeric:tabular-nums}
 dl i{grid-column:1/-1;height:8px;border-radius:2px;background:#d9d2bf;overflow:hidden}
 dl i::before{content:"";display:block;height:100%;width:var(--w);background:var(--bars)}
-@media(max-width:760px){#genres button{padding:0 2px;font-size:13px}.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools label:first-child{grid-column:1/-1}.seg{grid-column:1/-1}.seg button{flex:1}#out.stack{grid-template-columns:minmax(0,1fr);gap:16px}.screen{order:-1;top:0;padding-top:6px;background:var(--room)}.pile{--pull:10px;padding-right:10px}.camera{left:auto;right:2px}.dvd.sel small{margin-right:46px}#beam.on{opacity:.6}}
-@media(max-width:560px){.box{grid-template-columns:minmax(0,1fr)}.face{min-height:0}.face strong{font-size:52px}th,td{padding-inline:5px}}
-@media(prefers-reduced-motion:reduce){:root{transition:none}.dvd,#beam{transition:none}.film.start{animation:none}}
+@media(max-width:760px){.atlas{display:block;height:auto}.chart{height:min(160vw,74vh)}.zoom{bottom:auto;top:8px;right:8px}.zoom [data-zoom]:not(.whole){display:none}.layers{position:absolute;left:8px;right:8px;bottom:8px;flex-wrap:nowrap;justify-content:space-between}.guide{border:0;border-top:2px solid var(--ink)}#map .place{font-size:calc(11px/var(--z));stroke-width:calc(3.5px/var(--z))}#map .tag{font-size:calc(13px/var(--z))}.layers button{height:36px;padding:0 7px;gap:5px;font-size:13px;white-space:nowrap}.layers button::before{width:12px}#genres button{padding:0 2px;font-size:13px}.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools label:first-child{grid-column:1/-1}.seg{grid-column:1/-1}.seg button{flex:1}#out.stack{grid-template-columns:minmax(0,1fr);gap:16px}.screen{order:-1;top:0;padding-top:6px;background:var(--room)}.pile{--pull:10px;padding-right:10px}.camera{left:auto;right:2px}.dvd.sel small{margin-right:46px}#beam.on{opacity:.6}}
+@media(max-width:560px){.face{min-height:0}.face strong{font-size:52px}}
+@media(prefers-reduced-motion:reduce){:root{transition:none}.dvd,#beam,.stop,.card,#web path{transition:none}.film.start{animation:none}}
 </style>
 </head>
 <body>
@@ -143,9 +168,9 @@ dl i::before{content:"";display:block;height:100%;width:var(--w);background:var(
 <nav aria-label="Sort and filter">
 <div class="tools">
 <label>Search<input id="q" type="search" placeholder="Title or genre" autocomplete="off"></label>
-<label>Arrange by<select id="sort"></select></label>
+<label id="by">Arrange by<select id="sort"></select></label>
 <label>Decade<select id="decade"></select></label>
-<div class="seg" role="group" aria-label="View"><button id="v-shelf" aria-pressed="true">Stack</button><button id="v-list" aria-pressed="false">List</button></div>
+<div class="seg" role="group" aria-label="View"><button id="v-shelf" aria-pressed="true">Stack</button><button id="v-map" aria-pressed="false">Map</button></div>
 </div>
 <div id="legend"><div id="genres" role="group" aria-label="Genre"></div></div>
 </nav>
@@ -158,7 +183,6 @@ dl i::before{content:"";display:block;height:100%;width:var(--w);background:var(
 <p id="credit" hidden><img src="tmdb-logo.svg" alt="TMDB">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></footer>
 <div id="tip" aria-hidden="true" hidden></div>
 <svg id="beam" aria-hidden="true"><defs><linearGradient id="light" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff3cf" stop-opacity=".85"/><stop offset="1" stop-color="#fff3cf" stop-opacity=".2"/></linearGradient></defs><polygon fill="url(#light)"/></svg>
-<dialog id="dlg" aria-labelledby="d-title"></dialog>
 
 <script>
 {
@@ -166,6 +190,8 @@ dl i::before{content:"";display:block;height:100%;width:var(--w);background:var(
 const WORKBOOK = 'movies.xlsx';
 // Poster addresses, collected by helper/publish_movies.py.
 const POSTERS = 'posters.json';
+// Cast, directors and themes for the map, collected by the same helper.
+const LINKS = 'links.json';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -326,29 +352,26 @@ function dvd(m, i, get) {
   return `<button class="dvd${m === picked ? ' sel' : ''}" data-i="${i}" style="${paint(m)};--x:${shift}px" title="${esc(m.title)}" aria-label="${esc(m.title)}, ${m.year ?? 'year unknown'}, ${x == null ? 'not scored' : f1(x)}"><b>${f1(x)}</b><span>${esc(m.title)}</span><small>${m.year ?? ''}</small></button>`;
 }
 const meta = m => [m.genre, m.genre2].filter(Boolean).join(', ');
-function row(m, i, get) {
-  return `<tr><td><button data-i="${i}" style="${paint(m)}">${esc(m.title)}<small>${esc(meta(m))}</small></button></td><td>${m.year ?? ''}</td><td>${m.min ? m.min + ' min' : ''}</td><td class="r">${f1(get ? get(m) : m.rating)}</td></tr>`;
-}
 function draw() {
   const q = key($('q').value), dec = $('decade').value, s = $('sort').value, p = plan(s);
-  shown = movies.filter(m => (!genre || m.genre === genre) && (!dec || m.year && Math.floor(m.year / 10) * 10 === +dec) && (!q || key(`${m.title} ${m.genre} ${m.genre2}`).includes(q))).sort(p.cmp);
+  shown = movies.filter(m => (!genre || m.genre === genre) && (!dec || m.year && Math.floor(m.year / 10) * 10 === +dec) && (!q || key(`${m.title} ${m.genre} ${m.genre2}${view === 'map' ? ' ' + lineNames(m) : ''}`).includes(q))).sort(p.cmp);
   const groups = [], scored = p.get ? shown.filter(m => p.get(m) != null).length : 0;
   const range = items => { const a = p.get && p.get(items[0][0]); const z = f1(p.get(items.at(-1)[0])); return a == null ? '' : f1(a) === z ? `, ${z}` : `, ${f1(a)} to ${z}`; };
   shown.forEach((m, i) => { const g = p.group(m, i, scored); if (groups.at(-1)?.g !== g) groups.push({ g, items: [] }); groups.at(-1).items.push([m, i]); });
-  const label = s.startsWith('c:') ? s.slice(2) : 'Rating';
-  const sections = groups.map(({ g, items }) => `<section><h2>${esc(g)} <span>${p.get && range(items) ? 'scored ' + range(items).slice(2) : plural(items.length)}</span></h2>${view === 'shelf'
-    ? items.map(([m, i]) => dvd(m, i, p.get)).join('')
-    : `<table><thead><tr><th>Movie</th><th>Year</th><th>Length</th><th>${esc(label)}</th></tr></thead><tbody>${items.map(([m, i]) => row(m, i, p.get)).join('')}</tbody></table>`}</section>`).join('');
+  const sections = groups.map(({ g, items }) => `<section><h2>${esc(g)} <span>${p.get && range(items) ? 'scored ' + range(items).slice(2) : plural(items.length)}</span></h2>${items.map(([m, i]) => dvd(m, i, p.get)).join('')}</section>`).join('');
   const stack = view === 'shelf' && shown.length > 0;
+  $('by').hidden = view === 'map';
+  $('q').placeholder = view === 'map' ? 'Title, actor, director or theme' : 'Title or genre';
   $('out').classList.toggle('stack', stack);
-  $('out').innerHTML = stack ? `<div class="pile">${sections}<div class="table"></div></div><div class="screen"><div class="cloth"><div class="pic"></div></div></div>` : sections;
+  if (view === 'map') $('map') && map.tall === phone.matches ? light() : drawMap();
+  else $('out').innerHTML = stack ? `<div class="pile">${sections}<div class="table"></div></div><div class="screen"><div class="cloth"><div class="pic"></div></div></div>` : sections;
   if (stack) { if (picked && !shown.includes(picked)) picked = shown[0]; project(); } else $('beam').classList.remove('on');
   const filtered = genre || dec || q;
   $('n').textContent = shown.length ? filtered ? `${genre ? genre + ': ' : ''}${shown.length} of ${plural(movies.length)}` : `All ${plural(movies.length)}` : 'No movies match.';
   $('reset').hidden = !filtered;
   markGenre();
   $('v-shelf').setAttribute('aria-pressed', view === 'shelf');
-  $('v-list').setAttribute('aria-pressed', view === 'list');
+  $('v-map').setAttribute('aria-pressed', view === 'map');
   store.set({ sort: s, view });
 }
 function poster(m) {
@@ -392,10 +415,305 @@ function project(start) {
 }
 function pick(i) { picked = shown[i] ?? null; project(true); }
 
-/* ---------- The pop-up in the list view ---------- */
-function open(i) {
-  $('dlg').innerHTML = `<div class="box">${details(shown[i])}</div>`;
-  if (!$('dlg').open) $('dlg').showModal();
+/* ---------- The map ---------- */
+// Themes that make good lines on the map, and the TMDB keywords that count towards each.
+const THEMES = {
+  'Revenge': 'revenge', 'Survival': 'survival|survival horror|wilderness|alone', 'Serial killers': 'serial killer|cannibal|cannibalism', 'Hitmen': 'hitman|assassin|professional assassin|mercenary|bounty hunter',
+  'Gangsters': 'gangster|gang|gang war|street gang|organized crime|crime boss|bratva (russian mafia)|mexican cartel', 'Heists': 'heist|robbery|bank robbery|theft', 'Con artists': 'con man|con artist|fraud|fake identity|chameleon',
+  'Spies': 'spy|central intelligence agency (cia)|cold war|secret organization', 'Detectives': 'detective|whodunit|crime scene|murder mystery|fbi agent', 'Vanishings': 'missing person|missing wife|disappearance|mysterious disappearance|kidnapping',
+  'Dystopias': 'dystopia|post-apocalyptic future', 'Zombies': 'zombie|zombie apocalypse', 'Aliens': 'alien|alien invasion|alien planet', 'Space travel': 'space|space travel|space mission|spacecraft|spaceship|astronaut|space adventure', 'Time travel and loops': 'time travel|time loop|time-manipulation|time',
+  'Lost memories': 'amnesia|memory loss|memory|hypnosis', 'Paranoia': 'paranoia|paranoid|delusion|insomnia', 'Trapped': 'trapped|escape|isolation|seclusion|labyrinth|hostage', 'Monsters': 'monster|creature|werewolf|mutation|body horror', 'Cults and faith': 'cult|satanic cult|faith|religion|church|priest',
+  'Coming of age': 'coming of age|high school|school|kids', 'Parents and children': 'parent child relationship|father daughter relationship|mother son relationship|father son relationship|mother daughter relationship|single mother|motherhood', 'Marriage trouble': 'infidelity|marriage crisis|divorce|husband wife relationship', 'Friendship': 'friendship|male friendship', 'Grief': 'loss of loved one|grief|mourning|widow|widower|death of wife|death of mother|dying and death',
+  'True stories': 'based on true story|biography|docudrama', 'World War II': 'world war ii|nazi|nazi germany|holocaust (shoah)', 'Vietnam War': 'vietnam war|vietnam veteran', 'Dictators': 'dictator|fascism|national socialism|communism|coup d\'etat', 'Race in America': 'racism|slavery|race relations|racist|white supremacy|white supremacists', 'Greed': 'capitalism|greed|money|wall street|anti-capitalist|gambling|corruption',
+  'Satire': 'satire|social satire|parody|mockumentary', 'Buddy comedies': 'buddy cop|buddy comedy|crude humor', 'Martial arts': 'martial arts|kung fu|master', 'Superheroes': 'superhero|hero|villain', 'Showbiz': 'hollywood|old hollywood|filmmaking|film in film', 'Reporters': 'journalism|journalist|reporter|photographer', 'Addiction': 'drug addiction|alcoholism|alcoholic|junkie', 'Animated': '3d animation|cartoon|pixar', 'Musicals': 'musical',
+  'New York': 'new york city|long island, new york', 'Los Angeles': 'los angeles, california', 'London': 'london, england', 'South Korea': 'south korea|seoul, south korea', 'The 1970s': '1970s', 'The 1980s': '1980s', 'Snowbound': 'winter|cold|snowstorm', 'Wild animals': 'animal attack|animals|bear'
+};
+// The map's areas: name, hue, rough position, and what pulls a movie there (TMDB keywords, then the workbook's genres).
+const AREAS = [
+  ['Outer Space', 265, [210, 170], 'space:3|space travel:3|space mission:3|spacecraft:2|spaceship:2|astronaut:3|alien:3|alien planet:3|alien invasion:3|space marine:2|artificial intelligence (a.i.):1', { 'Sci-Fi': 2 }],
+  ['The End of the World', 130, [560, 160], 'zombie:4|zombie apocalypse:4|dystopia:3|post-apocalyptic future:4|survival horror:2|global threat:1|rebellion:2|death game:1', { 'Sci-Fi': 1.5, Horror: 1 }],
+  ['The Dark Woods', 330, [930, 150], 'supernatural horror:4|witch:2|haunted house:4|monster:2|found footage:2|halloween:2|creature:1|satanic cult:2|stalker:2|werewolf:3|woman director:0', { Horror: 4.5 }],
+  ['Murder Board', 25, [1290, 170], 'serial killer:4|detective:3|investigation:2|whodunit:3|crime scene:2|fbi:1.5|missing person:2|missing wife:2|cannibal:2|murder mystery:3|psychopath:1.5|police:1', { Mystery: 2.5, Crime: 1, Thriller: 1 }],
+  ['Storybook Shores', 185, [180, 520], '3d animation:4|musical:4|cartoon:4|magic:1.5|kids:2|pixar:3|whimsical:1', { Musical: 4, Fantasy: 2.5 }],
+  ['Action Alley', 45, [560, 480], 'martial arts:4|kung fu:4|superhero:4|spy:3|gunfight:2|secret organization:2|shootout:1.5|mission:1.5|assassin:1.5|training:1|guns:2|race against time:2|fate:1|professional assassin:2', { Action: 3, 'Kung-Fu': 4, Comic: 2 }],
+  ['The Mind Maze', 300, [930, 480], 'psychological thriller:2|memory loss:2|amnesia:2|memory:3|time loop:3|time-manipulation:2|hypnosis:2|paranoia:1.5|delusion:1.5|nihilism:2|manipulation:1.5|trapped:3|labyrinth:3|riddle:1|insomnia:2|surrealism:1.5|obsession:2.5', { Thriller: 2, Mystery: 1.5, 'Fucked-Up': 2 }],
+  ['Gangland', 10, [1280, 490], 'gangster:4|gang war:3|street gang:3|gang:2|organized crime:3|crime boss:3|hitman:3|drug dealer:2|mexican cartel:3|neo-noir:1.5|police brutality:1|robbery:1|heist:2.5|bank robbery:2', { Crime: 3 }],
+  ['Comedy Row', 85, [300, 830], 'satire:1.5|parody:3|mockumentary:3|buddy cop:2|buddy comedy:3|crude humor:3|absurd:1.5|hilarious:1.5|social satire:1.5|dark comedy:1|fish out of water:1.5', { Comedy: 3, 'Dark comedy': 2 }],
+  ["Lovers' Lane", 350, [650, 830], 'romcom:4|soulmates:4|love:2|infidelity:3|marriage crisis:3|divorce:3|romantic:2.5|widow:1.5|womanizer:2|husband wife relationship:1.5|loneliness:1|doll:1|lgbt:1.5|death of mother:1|friendship:.6', { Romance: 5, Drama: 1, Sad: 1 }],
+  ['Real Lives', 215, [980, 820], 'based on true story:2.5|biography:3|docudrama:3|sports:3|journalism:2|wall street:3|fraud:2|con man:2|historical fiction:2|character study:1.5|race relations:1.5|alcoholic:1|society:1', { Biography: 3, Drama: 1.8, Sports: 3, Documentary: 1.5 }],
+  ['Wartime', 110, [1300, 820], 'world war ii:4|nazi:3|nazi germany:3|concentration camp:3|vietnam war:4|war:3|army:2|military:2|soldiers:2|communism:3|fascism:3|national socialism:3|cold war:2|dictator:3|coup d\'etat:2|1910s:2|atomic bomb:2|genocide:2', { War: 4, History: 3 }],
+  ['The Frontier', 65, [1580, 500], 'wilderness:4|bounty hunter:4|neo-western:4|desert:2|sheriff:1.5|texas:2|sea:3|island:2|animal attack:2|bear:2|gun battle:2|nature:2|19th century:1.5|quest:1.5|survival:2|expedition:2|faith:1', { Western: 5, Adventure: 2, Epic: 2 }]
+].map(([name, hue, at, words, genres]) => ({ name, hue, at, genres, words: Object.fromEntries(words.split('|').map(w => { const i = w.lastIndexOf(':'); return [w.slice(0, i), +w.slice(i + 1)]; })) }));
+const KINDS = { theme: ['Themes', '#3fd6c4'], actor: ['Actors', '#ffb02e'], director: ['Directors', '#ff5a3c'], score: ['Top scores', '#c9a2ff'] };
+const TOP = 12;
+
+let links = {}, map = null, spot = null, layers = { theme: true, actor: true, director: true, score: false };
+const slug = m => `${m.title.toLowerCase()}|${m.year ?? ''}`;
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+// Every line of the web: { kind, name, on: [movies] }.
+function weave() {
+  const all = new Map(), add = (kind, name, m) => { const id = `${kind}:${name}`; if (!all.has(id)) all.set(id, { id, kind, name, on: [] }); const t = all.get(id); if (!t.on.includes(m)) t.on.push(m); };
+  const lookup = {};
+  Object.entries(THEMES).forEach(([name, words]) => words.split('|').forEach(w => (lookup[w] ??= []).push(name)));
+  const mapped = movies.filter(m => m.genre || links[slug(m)]);
+  mapped.forEach(m => {
+    const l = links[slug(m)] || {};
+    (l.themes || []).forEach(w => (lookup[w] || []).forEach(name => add('theme', name, m)));
+    (l.cast || []).forEach(name => add('actor', name, m));
+    (l.directors || []).forEach(name => add('director', name, m));
+  });
+  weights.forEach(([k]) => mapped.filter(m => m.s[k] != null).sort((a, b) => b.s[k] - a.s[k] || byRating(a, b)).slice(0, TOP).forEach(m => add('score', k, m)));
+  return [...all.values()].filter(t => t.on.length > 1);
+}
+function areaScores(m) {
+  const words = (links[slug(m)]?.themes) || [];
+  return AREAS.map(a => words.reduce((n, w) => n + (a.words[w] || 0), 0) + (a.genres[m.genre] || 0) + (a.genres[m.genre2] || 0) * .5);
+}
+// Pushes overlapping circles apart, or ovals when tall is over 1.
+function separate(list, gap, force, tall = 1) {
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    const a = list[i], b = list[j], need = a.r + b.r + gap, dx = b.x - a.x || .01, dy = (b.y - a.y || .01) / tall, d = Math.hypot(dx, dy);
+    if (d < need) { const k = (need - d) / d * force; a.x -= dx * k; a.y -= dy * k * tall; b.x += dx * k; b.y += dy * k * tall; }
+  }
+}
+// Connects the movies on a line with the least amount of thread.
+function route(on) {
+  const left = on.slice(1).map(n => ({ n, from: on[0] })), out = [];
+  while (left.length) {
+    left.sort((a, b) => dist(a.n, a.from) - dist(b.n, b.from));
+    const { n, from } = left.shift();
+    out.push([from, n]);
+    left.forEach(l => { if (dist(l.n, n) < dist(l.n, l.from)) l.from = n; });
+  }
+  return out;
+}
+// The land around one movie: a circle, cut halfway to each neighbor. Each side remembers the neighbor behind it.
+function land(node, nodes, reach) {
+  let poly = Array.from({ length: 28 }, (_, i) => ({ x: node.x + reach * Math.cos(i / 14 * Math.PI), y: node.y + reach * Math.sin(i / 14 * Math.PI), side: null }));
+  for (const o of nodes) {
+    if (o === node || dist(o, node) > reach * 2) continue;
+    const mx = (o.x + node.x) / 2, my = (o.y + node.y) / 2, nx = o.x - node.x, ny = o.y - node.y, f = p => (p.x - mx) * nx + (p.y - my) * ny, next = [];
+    poly.forEach((p, i) => {
+      const q = poly[(i + 1) % poly.length], a = f(p), b = f(q), cut = () => { const t = a / (a - b); return { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t }; };
+      if (a <= 0) { next.push(p); if (b > 0) next.push({ ...cut(), side: o }); } else if (b <= 0) next.push({ ...cut(), side: p.side });
+    });
+    poly = next;
+  }
+  return poly;
+}
+function survey(tall) {
+  const threads = weave(), areas = AREAS.map(a => ({ ...a, x: a.at[tall ? 1 : 0], y: a.at[tall ? 0 : 1] * (tall ? 1 : 1.12), on: [] }));
+  // A movie that is only on the Rating tab so far has nothing to place it by.
+  const nodes = movies.filter(m => m.genre || links[slug(m)]).map(m => {
+    const n = areaScores(m), order = n.map((_, i) => i).sort((a, b) => n[b] - n[a]);
+    const node = { m, area: areas[order[0]], next: n[order[1]] ? areas[order[1]] : null, pull: n[order[1]] / (n[order[0]] || 1), r: 0, threads: [] };
+    node.area.on.push(node);
+    return node;
+  });
+  const ranked = movies.filter(m => m.rating != null).sort(byRating);
+  nodes.forEach(n => { const i = ranked.indexOf(n.m); n.w = i < 0 ? 32 : 32 + 22 * (1 - i / ranked.length) ** 1.6; n.h = n.w * 1.5; n.r = n.w * .62; });
+  const at = new Map(nodes.map(n => [n.m, n]));
+  threads.forEach(t => { t.on = t.on.map(m => at.get(m)); t.pull = t.kind === 'score' ? 0 : Math.log(movies.length / t.on.length) * { theme: .8, actor: 1, director: 1.4 }[t.kind]; t.on.forEach(n => n.threads.push(t)); });
+
+  const used = areas.filter(a => a.on.length);
+  used.forEach(a => { a.home = [a.x, a.y]; a.r = Math.sqrt(a.on.reduce((n, o) => n + (o.w * .5 + 7) * (o.h * .5 + 11), 0)) * 1.12; });
+  for (let i = 0; i < 300; i++) { used.forEach(a => { a.x += (a.home[0] - a.x) * .02; a.y += (a.home[1] - a.y) * .02; }); separate(used, 40, .3); }
+  // Start each area as a spiral, best rated in the middle, then let the lines pull related movies together.
+  used.forEach(a => a.on.sort((p, q) => byRating(p.m, q.m)).forEach((n, i) => { const d = a.r * Math.sqrt((i + .3) / a.on.length) * .9, turn = i * 2.39996; n.x = a.x + d * Math.cos(turn); n.y = a.y + d * Math.sin(turn); }));
+  const ties = [];
+  nodes.forEach((a, i) => nodes.slice(i + 1).forEach(b => { const k = a.threads.reduce((n, t) => n + (t.pull && b.threads.includes(t) ? t.pull : 0), 0); if (k) { ties.push([a, b, k]); } }));
+  for (let i = 0; i < 260; i++) {
+    const cool = 1 - i / 260;
+    ties.forEach(([a, b, k]) => { const d = dist(a, b) || 1, f = Math.min(.02, k * .0016) * cool * Math.min(1, 260 / d), dx = (b.x - a.x) * f, dy = (b.y - a.y) * f; a.x += dx; a.y += dy; b.x -= dx; b.y -= dy; });
+    nodes.forEach(n => {
+      const lean = n.next ? Math.max(0, n.pull - .5) * .5 : 0, tx = n.area.x + (n.next ? (n.next.x - n.area.x) * lean : 0), ty = n.area.y + (n.next ? (n.next.y - n.area.y) * lean : 0);
+      n.x += (tx - n.x) * .045 * cool; n.y += (ty - n.y) * .045 * cool;
+      const d = dist(n, n.area), most = n.area.r * .95;
+      if (d > most) { n.x += (n.area.x - n.x) * (1 - most / d); n.y += (n.area.y - n.y) * (1 - most / d); }
+    });
+    separate(nodes, 7, .45, 1.55);
+  }
+  for (let i = 0; i < 60; i++) separate(nodes, 7, .5, 1.55);
+
+  const box = bounds(nodes, 78);
+  box.y -= tall ? 60 : 0; box.h += tall ? 130 : 45;
+  threads.forEach(t => t.route = route(t.on));
+  nodes.forEach(n => n.land = land(n, nodes, 66));
+  return { nodes, threads, areas: used, box, tall, at };
+}
+function bounds(nodes, pad) {
+  const x0 = Math.min(...nodes.map(n => n.x - n.w / 2)) - pad, x1 = Math.max(...nodes.map(n => n.x + n.w / 2)) + pad, y0 = Math.min(...nodes.map(n => n.y - n.h / 2)) - pad, y1 = Math.max(...nodes.map(n => n.y + n.h / 2)) + pad;
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+// The movies most closely tied to this one, with the lines they share.
+function kin(node, count) {
+  return map.nodes.filter(o => o !== node).map(o => { const via = node.threads.filter(t => t.pull && o.threads.includes(t)).sort((a, b) => b.pull - a.pull); return { o, via, k: via.reduce((n, t) => n + t.pull, 0) }; })
+    .filter(x => x.k).sort((a, b) => b.k - a.k || byRating(a.o.m, b.o.m)).slice(0, count);
+}
+
+const pt = p => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+// A slightly slack thread between two movies.
+const strand = (a, b) => { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, s = .08; return `M${pt(a)}Q${pt({ x: mx - (b.y - a.y) * s, y: my + (b.x - a.x) * s })} ${pt(b)}`; };
+const thumb = (m, size) => { const p = posters[slug(m)]?.poster; return /^\/[\w.-]+$/.test(p ?? '') ? `https://image.tmdb.org/t/p/${size}${p}` : ''; };
+
+// Splits a name into two lines of about the same length.
+const fold = t => { const cut = [...t].map((c, i) => c === ' ' ? i : -1).filter(i => i > 0).sort((a, b) => Math.abs(a - t.length / 2) - Math.abs(b - t.length / 2))[0]; return [t.slice(0, cut), t.slice(cut + 1)]; };
+function drawMap() {
+  const tall = phone.matches;
+  if (!map || map.tall !== tall) { map = survey(tall); map.cam = null; if (spot?.node) spot.node = map.at.get(spot.node.m); if (spot?.thread) spot.thread = map.threads.find(t => t.id === spot.thread.id); if (spot?.area) spot.area = map.areas.find(a => a.name === spot.area.name); }
+  const { nodes, areas } = map;
+  const borders = nodes.flatMap(n => n.land.map((p, i) => ({ p, q: n.land[(i + 1) % n.land.length], n })).filter(({ p }) => !p.side || p.side.area !== n.area));
+  $('out').innerHTML = `<div class="atlas"><div class="chart"><svg id="map" role="group" aria-label="Map of the movies"><g id="world">
+    <g>${areas.map((a, i) => `<path class="area" data-area="${i}" style="--h:${a.hue}" d="${a.on.map(n => `M${n.land.map(pt).join('L')}Z`).join('')}"/>`).join('')}</g>
+    <path class="coast" d="${borders.filter(b => !b.p.side).map(b => `M${pt(b.p)}L${pt(b.q)}`).join('')}"/><path class="border" d="${borders.filter(b => b.p.side).map(b => `M${pt(b.p)}L${pt(b.q)}`).join('')}"/>
+    <g id="web"></g><g id="lit"></g>
+    <g>${nodes.map((n, i) => { const src = thumb(n.m, 'w154'); return `<g class="stop" data-n="${i}" tabindex="0" role="button" aria-label="${esc(n.m.title)}, ${n.m.year ?? 'year unknown'}, ${f1(n.m.rating)}" transform="translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})"><g class="card"><rect x="${-n.w / 2 - 2}" y="${-n.h / 2 - 2}" width="${n.w + 4}" height="${n.h + 4}" rx="3" fill="${colorOf(n.m.genre)}"/>${src ? `<image href="${src}" x="${-n.w / 2}" y="${-n.h / 2}" width="${n.w}" height="${n.h}" preserveAspectRatio="xMidYMid slice"/>` : ''}</g><text class="name" y="${n.h / 2 + 3}">${esc(n.m.title.length > 24 ? n.m.title.slice(0, 22).trim() + '…' : n.m.title)}</text></g>`; }).join('')}</g>
+    <g id="tags"></g>
+    <g>${areas.map((a, i) => { const top = Math.min(...a.on.map(n => n.y - n.h / 2)); const x = a.on.reduce((s, n) => s + n.x, 0) / a.on.length; return `<text class="place" aria-label="${esc(a.name)}, ${plural(a.on.length)}" data-area="${i}" tabindex="0" role="button" x="${x.toFixed(1)}" y="${(top - 22).toFixed(1)}">${tall && a.name.length > 10 && a.name.includes(' ') ? fold(a.name).map((l, j) => `<tspan x="${x.toFixed(1)}" dy="${j ? 1 : -.5}em">${esc(l)}</tspan>`).join('') : esc(a.name)}</text>`; }).join('')}</g>
+    </g></svg><div class="zoom"><button data-zoom="1.6" aria-label="Zoom in">+</button><button data-zoom=".625" aria-label="Zoom out">−</button><button data-zoom="0" class="whole">Whole map</button></div>
+    <div class="layers" role="group" aria-label="Lines to show">${Object.entries(KINDS).map(([k, [name, c]]) => `<button data-layer="${k}" aria-pressed="${layers[k]}" style="--k:${c}">${name}</button>`).join('')}</div></div><aside class="guide" aria-live="polite"></aside></div>`;
+  if (map.cam) moveTo(map.cam); else whole();
+  light();
+}
+
+/* Moving around */
+const stage = () => $('map').getBoundingClientRect();
+function moveTo(c) {
+  const s = stage(), least = map.least, b = map.box;
+  const k = Math.min(6, Math.max(least, c.k));
+  // Keep the map in view.
+  const hold = (v, size, start, length) => length * k <= size ? (size - length * k) / 2 - start * k : Math.min(-start * k, Math.max(size - (start + length) * k, v));
+  map.cam = { k, x: hold(c.x, s.width, b.x, b.w), y: hold(c.y, s.height, b.y, b.h) };
+  $('world').setAttribute('transform', `translate(${map.cam.x} ${map.cam.y}) scale(${k})`);
+  $('map').style.setProperty('--z', k);
+  $('map').classList.toggle('near', k > (map.tall ? 1.1 : 1.45));
+  $('map').classList.toggle('roam', k > least * 1.02);
+}
+// Leaves room for the buttons along the edge.
+function fitBox(b, most = 3, edge = 54) { const s = stage(), top = map.tall ? edge : 0, high = s.height - edge - top, k = Math.min(most, s.width / b.w, high / b.h); return { k, x: s.width / 2 - (b.x + b.w / 2) * k, y: top + high / 2 - (b.y + b.h / 2) * k }; }
+function whole(glide) { map.least = 0; const c = fitBox(map.box, 3, 0); map.least = c.k; glide ? fly(c) : moveTo(c); }
+let flight = 0;
+function fly(to) {
+  cancelAnimationFrame(flight);
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return moveTo(to);
+  const s = stage(), from = map.cam, mid = c => [(s.width / 2 - c.x) / c.k, (s.height / 2 - c.y) / c.k], [ax, ay] = mid(from), [bx, by] = mid(to), t0 = performance.now();
+  (function step(now) {
+    if (!$('map')) return;
+    const t = Math.min(1, Math.max(0, (now - t0) / 650)), e = 1 - (1 - t) ** 3, k = from.k * (to.k / from.k) ** e, x = ax + (bx - ax) * e, y = ay + (by - ay) * e;
+    moveTo({ k, x: s.width / 2 - x * k, y: s.height / 2 - y * k });
+    if (t < 1) flight = requestAnimationFrame(step);
+  })(t0);
+}
+function zoomAt(f, cx, cy) { cancelAnimationFrame(flight); const c = map.cam, k = Math.min(6, Math.max(map.least, c.k * f)), g = k / c.k; moveTo({ k, x: cx - (cx - c.x) * g, y: cy - (cy - c.y) * g }); }
+
+/* What is lit up */
+const chip = t => `<button class="chip" data-thread="${esc(t.id)}" style="--k:${KINDS[t.kind][1]}">${esc(say(t))}${t.kind === 'score' ? '' : ` <small>${t.on.length}</small>`}</button>`;
+const mini = (n, why) => `<button class="mini" data-m="${map.nodes.indexOf(n)}">${thumb(n.m, 'w92') ? `<img src="${thumb(n.m, 'w92')}" alt="" loading="lazy">` : `<i style="background:${colorOf(n.m.genre)}"></i>`}<span><b>${esc(n.m.title)}</b>${why ? `<small>${esc(why)}</small>` : ''}</span><em>${f1(n.m.rating)}</em></button>`;
+const lineNames = m => { const l = links[slug(m)] || {}; return [...(l.cast || []), ...(l.directors || []), ...(l.themes || []), ...(map?.at.get(m)?.threads.map(t => t.name) || []), map?.at.get(m)?.area.name].join(' '); };
+const say = t => t.kind === 'score' ? `Top ${t.on.length}: ${t.name}` : t.name;
+function light(zoom) {
+  const { nodes, threads } = map, on = new Set(shown), lit = new Set(), filtered = shown.length < movies.length;
+  let strands = [], html = '';
+  if (spot?.node) {
+    const n = spot.node, near = kin(n, 12);
+    lit.add(n);
+    near.forEach(({ o, via }) => { lit.add(o); strands.push([n, o, via[0]]); });
+    const lines = n.threads.filter(t => t.kind !== 'score').sort((a, b) => b.pull - a.pull).concat(n.threads.filter(t => t.kind === 'score'));
+    html = `<button class="back" data-clear>Back to the map</button><div class="hero">${thumb(n.m, 'w342') ? `<img src="${thumb(n.m, 'w342')}" alt="">` : ''}<div><h2>${esc(n.m.title)}</h2><p>${[n.m.year, n.m.min && n.m.min + ' min'].filter(Boolean).join(', ')}<br>${esc(meta(n.m))}</p><strong>${f1(n.m.rating)}</strong></div></div>
+      <button class="play" data-play>See all its scores</button>${links[slug(n.m)]?.overview ? `<p>${esc(links[slug(n.m)].overview)}</p>` : ''}
+      ${lines.length ? `<h3>Lines that cross here</h3><p class="chips">${lines.map(chip).join('')}</p>` : ''}${near.length ? `<h3>Closest movies</h3>${near.slice(0, 6).map(x => mini(x.o, x.via.slice(0, 3).map(say).join(', '))).join('')}` : ''}`;
+  } else if (spot?.thread) {
+    const t = spot.thread;
+    t.on.forEach(n => lit.add(n));
+    strands = t.route.map(([a, b]) => [a, b, t]);
+    html = `<button class="back" data-clear>Back to the map</button><p class="kind" style="--k:${KINDS[t.kind][1]}">${{ theme: 'Theme', actor: 'Actor', director: 'Director', score: `Felix's ${t.on.length} highest scores for` }[t.kind]}</p><h2>${esc(t.name)}</h2><p>${plural(t.on.length)} on this line, best rated first.</p>${[...t.on].sort((a, b) => t.kind === 'score' ? b.m.s[t.name] - a.m.s[t.name] : byRating(a.m, b.m)).map(n => mini(n, t.kind === 'score' ? `${n.m.s[t.name]} for ${t.name.toLowerCase()}` : [n.m.year, n.m.genre].filter(Boolean).join(', '))).join('')}`;
+  } else if (spot?.area) {
+    const a = spot.area, count = t => t.on.filter(n => n.area === a).length;
+    a.on.forEach(n => lit.add(n));
+    const top = threads.filter(t => t.kind !== 'score' && count(t) > 1).sort((p, q) => count(q) * q.pull - count(p) * p.pull).slice(0, 10);
+    strands = top.flatMap(t => route(t.on.filter(n => n.area === a)).map(([p, q]) => [p, q, t]));
+    html = `<button class="back" data-clear>Back to the map</button><h2>${esc(a.name)}</h2><p>${plural(a.on.length)} here, best rated first.</p>${top.length ? `<h3>Lines through this area</h3><p class="chips">${top.map(chip).join('')}</p>` : ''}<h3>Movies</h3>${[...a.on].sort((p, q) => byRating(p.m, q.m)).map(n => mini(n, [n.m.year, n.m.genre].filter(Boolean).join(', '))).join('')}`;
+  } else if (filtered && on.size) {
+    const hits = nodes.filter(n => on.has(n.m)).sort((a, b) => byRating(a.m, b.m));
+    html = `<h2>${plural(hits.length)} found</h2><p>They are the bright ones on the map.</p>${hits.map(n => mini(n, [n.m.year, n.m.genre].filter(Boolean).join(', '))).join('')}`;
+  } else {
+    const best = (kind, c) => threads.filter(t => t.kind === kind).sort((a, b) => b.on.length - a.on.length || a.name.localeCompare(b.name)).slice(0, c);
+    html = `<h2>Find your next movie</h2><p>Movies that have a lot in common sit close together. Bigger posters are the ones Felix rates higher.</p><p>Pick an area, a poster or a line to follow.</p>${Object.keys(KINDS).map(k => { const l = best(k, k === 'theme' ? 12 : k === 'score' ? 9 : 7); return l.length ? `<h3>${KINDS[k][0]}</h3><p class="chips">${l.map(chip).join('')}</p>` : ''; }).join('')}`;
+  }
+  // At rest the web shows the lines with several movies on them.
+  $('web').innerHTML = Object.keys(KINDS).filter(k => layers[k]).map(k => threads.filter(t => t.kind === k && t.on.length > (k === 'actor' ? 2 : 1)).map(t => { const d = t.route.map(([a, b]) => strand(a, b)).join(''); return `<g data-thread="${esc(t.id)}" style="stroke:${KINDS[k][1]}"><path d="${d}"/><path class="reach" d="${d}"/></g>`; }).join('')).join('');
+  $('lit').innerHTML = strands.map(([a, b, t]) => { const d = strand(a, b); return `<g data-thread="${esc(t.id)}" style="stroke:${KINDS[t.kind][1]}"><path class="glow" d="${d}"/><path d="${d}"/></g>`; }).join('');
+  // Each line's name goes on its longest strand, where it covers no poster or other name.
+  const named = new Map(), z = zoom || map.cam.k, taken = [...lit].map(n => [n.x, n.y + 7 / z, n.w / 2, n.h / 2 + 8 / z]);
+  if (!spot?.thread) strands.forEach(([a, b, t]) => { if (!named.has(t) || dist(a, b) > dist(...named.get(t))) named.set(t, [a, b]); });
+  $('tags').innerHTML = [...named].map(([t, [a, b]]) => {
+    const half = say(t).length * 3.6 / z, tallness = 9 / z, bend = { x: (a.x + b.x) / 2 - (b.y - a.y) * .08, y: (a.y + b.y) / 2 + (b.x - a.x) * .08 };
+    const spots = [.5, .6, .4, .7, .3, .8, .2].map(u => ['x', 'y'].map(c => (1 - u) ** 2 * a[c] + 2 * u * (1 - u) * bend[c] + u * u * b[c]));
+    const free = spots.find(([x, y]) => taken.every(([p, q, w, h]) => Math.abs(p - x) > w + half || Math.abs(q - y) > h + tallness));
+    if (!free) return '';
+    taken.push([...free, half, tallness]);
+    return `<text class="tag" data-thread="${esc(t.id)}" style="--k:${KINDS[t.kind][1]}" x="${free[0].toFixed(1)}" y="${free[1].toFixed(1)}">${esc(say(t))}</text>`;
+  }).join('');
+  $('map').classList.toggle('focus', !!spot);
+  $('map').classList.toggle('sift', !spot && filtered);
+  document.querySelectorAll('.stop').forEach((g, i) => { const n = nodes[i]; g.classList.toggle('dim', spot ? !lit.has(n) : filtered && !on.has(n.m)); g.classList.toggle('here', spot?.node === n); });
+  document.querySelectorAll('.area, .place').forEach(p => { const a = map.areas[p.dataset.area]; p.classList.toggle('here', spot?.area === a); p.classList.toggle('off', !!spot?.area && spot.area !== a); });
+  document.querySelector('.guide').innerHTML = html;
+  document.querySelector('.guide').scrollTop = 0;
+  dress(spot?.node?.m.genre);
+}
+function go(to, move = true) {
+  spot = to;
+  const aim = to?.area ? fitBox(bounds(to.area.on, 34)) : to?.thread ? fitBox(bounds(to.thread.on, 50), 1.8) : to?.node ? fitBox(bounds([to.node, ...kin(to.node, 12).map(x => x.o)], 40), 2) : null;
+  light(aim?.k);
+  if (move) aim ? fly(aim) : whole(true);
+}
+
+/* Fingers, mouse and trackpad */
+const fingers = new Map();
+let dragged = false;
+$('out').addEventListener('pointerdown', e => {
+  if (!e.target.closest('#map')) return;
+  if (!fingers.size) dragged = false;
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
+});
+addEventListener('pointermove', e => {
+  const f = fingers.get(e.pointerId);
+  if (!f || !$('map')) return;
+  const s = stage(), others = [...fingers.values()].filter(o => o !== f);
+  if (Math.hypot(e.clientX - f.x0, e.clientY - f.y0) > 6) dragged = true;
+  if (dragged) {
+    cancelAnimationFrame(flight);
+    $('map').classList.add('held');
+    if (others.length) { const o = others[0], was = Math.hypot(f.x - o.x, f.y - o.y), now = Math.hypot(e.clientX - o.x, e.clientY - o.y); if (was > 0) zoomAt(now / was, (e.clientX + o.x) / 2 - s.left, (e.clientY + o.y) / 2 - s.top); }
+    moveTo({ k: map.cam.k, x: map.cam.x + (e.clientX - f.x) / (others.length + 1), y: map.cam.y + (e.clientY - f.y) / (others.length + 1) });
+  }
+  f.x = e.clientX; f.y = e.clientY;
+});
+const lift = e => { fingers.delete(e.pointerId); if (!fingers.size) $('map')?.classList.remove('held'); };
+addEventListener('pointerup', lift);
+addEventListener('pointercancel', lift);
+// Pinching on a trackpad zooms. An ordinary scroll still moves the page.
+$('out').addEventListener('wheel', e => { if (!e.target.closest('.chart') || !(e.ctrlKey || e.metaKey)) return; e.preventDefault(); const s = stage(); zoomAt(Math.exp(-e.deltaY * .012), e.clientX - s.left, e.clientY - s.top); }, { passive: false });
+let pinch = 1;
+$('out').addEventListener('gesturestart', e => { if (e.target.closest('.chart')) { e.preventDefault(); pinch = 1; } });
+$('out').addEventListener('gesturechange', e => { if (!e.target.closest('.chart') || fingers.size) return; e.preventDefault(); const s = stage(); zoomAt(e.scale / pinch, e.clientX - s.left, e.clientY - s.top); pinch = e.scale; });
+$('out').addEventListener('dblclick', e => { if (e.target.closest('#map') && !e.target.closest('.stop,.place')) { const s = stage(); zoomAt(1.7, e.clientX - s.left, e.clientY - s.top); } });
+function tour(e) {
+  $('tip').hidden = true;
+  const hit = q => e.target.closest(q), onMap = hit('#map');
+  if (onMap && dragged && e.type === 'click') return;
+  let b;
+  if (b = hit('[data-zoom]')) { const f = +b.dataset.zoom, s = stage(); if (!f) { spot = null; light(); whole(true); } else { const c = map.cam, k = Math.max(map.least, c.k * f), g = k / c.k; fly({ k, x: s.width / 2 - (s.width / 2 - c.x) * g, y: s.height / 2 - (s.height / 2 - c.y) * g }); } }
+  else if (b = hit('[data-layer]')) { layers[b.dataset.layer] = !layers[b.dataset.layer]; b.setAttribute('aria-pressed', layers[b.dataset.layer]); light(); }
+  else if (b = hit('[data-thread]')) go({ thread: map.threads.find(t => t.id === b.dataset.thread) });
+  else if (b = hit('[data-n]')) go({ node: map.nodes[b.dataset.n] });
+  else if (b = hit('[data-m]')) go({ node: map.nodes[b.dataset.m] });
+  else if (hit('[data-play]')) { picked = spot.node.m; view = 'shelf'; if (!shown.includes(picked)) clearFilters(); draw(); (phone.matches ? document.querySelector('.screen') : document.querySelector('.dvd.sel')).scrollIntoView({ block: 'center' }); }
+  else if (hit('[data-clear]')) go(null);
+  else if (b = hit('[data-area]')) go({ area: map.areas[b.dataset.area] });
+  else if (onMap && spot) go(null, false);
 }
 
 // Splits the genres into rows that each fill the full width, so the legend is a rectangle for any number of genres.
@@ -425,8 +743,8 @@ function start(book) {
   $('sort').innerHTML = [['rating', 'Rating'], ['title', 'Title'], ['year', 'Year'], ['length', 'Length'], ['genre', 'Genre']].map(([v, t]) => `<option value="${v}">${t}</option>`).join('') + `<optgroup label="One score">${weights.map(([k]) => `<option value="${esc('c:' + k)}">${esc(k)}</option>`).join('')}</optgroup>`;
   const saved = store.get();
   if ([...$('sort').options].some(o => o.value === saved.sort)) $('sort').value = saved.sort;
-  if (saved.view === 'list') view = 'list';
-  picked = top ?? null;
+  if (saved.view === 'map') view = 'map';
+  picked = [...movies].sort(byRating)[0] ?? null;
   $('decade').innerHTML = '<option value="">All</option>' + [...new Set(movies.filter(m => m.year).map(m => Math.floor(m.year / 10) * 10))].sort((a, b) => b - a).map(d => `<option value="${d}">${d}s</option>`).join('');
   const n = {};
   movies.forEach(m => m.genre && (n[m.genre] = (n[m.genre] || 0) + 1));
@@ -435,31 +753,35 @@ function start(book) {
   draw();
 }
 
-$('q').addEventListener('input', draw);
+$('q').addEventListener('input', () => { spot = null; draw(); if (view === 'map') { const hits = map.nodes.filter(n => shown.includes(n.m)); hits.length && hits.length < movies.length ? fly(fitBox(bounds(hits, 60), 1.6)) : whole(true); } });
 $('sort').addEventListener('change', draw);
 $('decade').addEventListener('change', draw);
 $('v-shelf').addEventListener('click', () => { view = 'shelf'; draw(); });
-$('v-list').addEventListener('click', () => { view = 'list'; draw(); });
+$('v-map').addEventListener('click', () => { view = 'map'; draw(); });
 $('genres').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { genre = genre === b.dataset.g ? '' : b.dataset.g; draw(); } });
 // The icons' names, shown on hover and keyboard focus.
 const tip = e => {
-  const b = e.target.closest('#genres button');
+  const b = e.target.closest('#genres button, .stop, #web g, #lit g');
   $('tip').hidden = !b;
   if (!b) return;
   const at = b.getBoundingClientRect();
-  $('tip').textContent = b.dataset.g;
-  $('tip').style.top = `${at.top - 6}px`;
+  $('tip').textContent = b.dataset.g ?? (b.dataset.n ? map.nodes[b.dataset.n].m.title : say(map.threads.find(t => t.id === b.dataset.thread)));
+  const line = b.dataset.thread;
+  $('tip').style.top = `${(line ? e.clientY : at.top) - (line ? 14 : 6)}px`;
   const half = $('tip').offsetWidth / 2 + 6;
-  $('tip').style.left = `${Math.min(innerWidth - half, Math.max(half, at.left + at.width / 2))}px`;
+  $('tip').style.left = `${Math.min(innerWidth - half, Math.max(half, line ? e.clientX : at.left + at.width / 2))}px`;
 };
 document.addEventListener('mouseover', tip);
 document.addEventListener('focusin', tip);
 addEventListener('scroll', () => { $('tip').hidden = true; }, { passive: true });
-$('reset').addEventListener('click', () => { genre = ''; $('q').value = ''; $('decade').value = ''; draw(); $('q').focus(); });
-$('out').addEventListener('click', e => { 
+const clearFilters = () => { genre = ''; $('q').value = ''; $('decade').value = ''; };
+$('reset').addEventListener('click', () => { clearFilters(); draw(); if (view === 'map') whole(true); $('q').focus(); });
+$('out').addEventListener('keydown', e => { if (view === 'map' && (e.key === 'Enter' || e.key === ' ') && e.target.closest('.stop, .place')) { e.preventDefault(); tour(e); } });
+$('out').addEventListener('click', e => {
+  if (view === 'map') return tour(e);
   const b = e.target.closest('[data-i], [data-go], [data-close]');
   if (!b) return;
-  if (b.dataset.i) return view === 'shelf' ? pick(+b.dataset.i) : open(+b.dataset.i);
+  if (b.dataset.i) return pick(+b.dataset.i);
   const before = document.querySelector('.dvd.sel');
   if ('close' in b.dataset) { pick(-1); before?.focus({ preventScroll: true }); return; }
   const name = b.textContent;
@@ -471,23 +793,17 @@ $('out').addEventListener('click', e => {
 // A poster that can't be loaded gives its space back.
 document.addEventListener('error', e => { if (e.target.className === 'poster') e.target.remove(); }, true);
 addEventListener('scroll', aim, { passive: true });
-addEventListener('resize', () => { if (tiles.length) layLegend(); aim(); });
-$('dlg').addEventListener('click', e => {
-  const go = e.target.closest('[data-go]');
-  if (go) { const back = +go.dataset.go; const dir = go.textContent; open(back); [...$('dlg').querySelectorAll('[data-go]')].find(b => b.textContent === dir && !b.disabled)?.focus(); }
-  else if (e.target === $('dlg') || e.target.closest('[data-close]')) $('dlg').close();
-});
-$('dlg').addEventListener('keydown', e => { const n = { ArrowLeft: 0, ArrowRight: 1 }[e.key]; if (n != null) $('dlg').querySelectorAll('[data-go]')[n].click(); });
-
+addEventListener('resize', () => { if (tiles.length) layLegend(); aim(); if ($('map')) map.tall === phone.matches ? whole() : drawMap(); });
 (async () => {
   try {
     const snap = $('snapshot');
     if (snap) return start(JSON.parse(snap.textContent));
-    const saved = fetch(POSTERS, { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    const [saved, extra] = [POSTERS, LINKS].map(f => fetch(f, { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})));
     const r = await fetch(WORKBOOK, { cache: 'no-cache' });
     if (!r.ok) throw new Error(`${WORKBOOK} could not be downloaded (${r.status})`);
     const book = await readWorkbook(await r.arrayBuffer());
     posters = await saved;
+    links = await extra;
     $('credit').hidden = !Object.values(posters).some(p => p.poster);
     start(book);
   } catch (err) {

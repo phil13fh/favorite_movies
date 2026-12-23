@@ -7,11 +7,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Bowlby+One&display=swap">
 <style>
-:root{color-scheme:dark;--wall:#0d4a4f;--deep:#083237;--ink:#fdf3dc;--soft:#b9d3cf;--room:#06282c;--hot:#ff6b4a;--gutter:max(16px,min(5vw,calc((100vw - 1240px)/2)))}
+/* The room's color: script sets the hue and strength to go with the movie on the screen. */
+@property --hue{syntax:"<number>";inherits:true;initial-value:200}
+@property --tint{syntax:"<number>";inherits:true;initial-value:.05}
+:root{color-scheme:dark;--hue:200;--tint:.05;transition:--hue .9s,--tint .9s;--wall:oklch(.3 var(--tint) var(--hue));--deep:oklch(.17 calc(var(--tint)*.7) var(--hue));--room:oklch(.19 calc(var(--tint)*.8) var(--hue));--line:oklch(.5 var(--tint) var(--hue));--bars:oklch(.38 calc(var(--tint)*1.3) var(--hue));--soft:oklch(.84 .03 var(--hue));--ink:#fdf3dc;--hot:#ff6b4a;--gutter:max(16px,min(5vw,calc((100vw - 1240px)/2)))}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{background:var(--wall)}
-body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+html{background:var(--room)}
+/* Velvet curtain folds, with the light falling off towards the edges and the floor. */
+html::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse 75% 60% at 60% 38%,#0000 20%,#000000a6 100%),linear-gradient(#0000 30%,#0006),repeating-linear-gradient(90deg,#0000 0,#00000059 26px,#ffffff0a 44px,#0000 64px),var(--wall)}
+body{margin:0;color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
@@ -19,12 +24,12 @@ header{padding:clamp(24px,4vw,44px) var(--gutter) 20px}
 h1{font:400 clamp(32px,5.4vw,52px)/1.05 "Bowlby One",Impact,sans-serif;margin:0 0 10px}
 header p{margin:0;color:var(--soft);font-size:17px;max-width:70ch}
 header b{color:var(--ink);font-weight:600}
-nav{background:var(--deep);padding:14px var(--gutter)}
+nav{background:#0000004d;padding:14px var(--gutter)}
 .tools{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr)) auto;gap:10px;align-items:end}
 label{display:block;font-size:14px;color:var(--soft)}
-label input,label select{display:block;width:100%;height:44px;margin-top:3px;padding:0 12px;border:1px solid #3d7377;border-radius:6px;background:var(--wall);color:var(--ink);font-size:16px}
-::placeholder{color:#9fbfbb}
-.seg{display:flex;border:1px solid #3d7377;border-radius:6px;overflow:hidden;height:44px}
+label input,label select{display:block;width:100%;height:44px;margin-top:3px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--wall);color:var(--ink);font-size:16px}
+::placeholder{color:var(--soft)}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;height:44px}
 .seg button{border:0;background:none;padding:0 16px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--deep);font-weight:600}
 #legend{margin-top:16px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--ink)}
@@ -37,7 +42,7 @@ label input,label select{display:block;width:100%;height:44px;margin-top:3px;pad
 #genres:has([aria-pressed=true]) button[aria-pressed=false]{opacity:.45}
 #genres svg{width:38px;height:38px;fill:#fff;stroke:#000;stroke-width:2.4;stroke-linejoin:round;paint-order:stroke fill;-webkit-text-stroke:0}
 #tip{position:fixed;z-index:8;transform:translate(-50%,-100%);padding:4px 10px;border-radius:5px;background:var(--ink);color:#10292b;font-weight:600;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px #0008}
-main{background:var(--room);padding:20px var(--gutter) 56px;min-height:60vh}
+main{padding:20px var(--gutter) 56px;min-height:60vh}
 .count{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:0 0 14px;color:var(--soft);min-height:44px}
 .link{border:0;background:none;padding:10px 0;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 section h2{display:flex;align-items:baseline;gap:12px;margin:0 0 14px;font:700 26px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
@@ -84,17 +89,17 @@ section h2 span{font:500 15px/1.2 Barlow,system-ui,sans-serif;color:var(--soft)}
 }
 table{width:100%;border-collapse:collapse;margin-bottom:28px}
 th{font-size:14px;font-weight:500;color:var(--soft);text-align:end;padding:6px 8px}
-td{border-top:1px solid #2c666a;padding:6px 8px;text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+td{border-top:1px solid var(--line);padding:6px 8px;text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
 th:first-child,td:first-child{text-align:start;padding-inline-start:0;white-space:normal}
 td button{border:0;border-inline-start:8px solid var(--c);background:none;text-align:start;padding:3px 0 3px 12px;font-weight:600;min-height:44px}
 td button small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
 td.r{font:700 20px/1 "Barlow Condensed","Arial Narrow",sans-serif}
 #msg{max-width:60ch;padding:32px 0;font-size:18px}
-footer{background:var(--deep);padding:20px var(--gutter) 28px;color:var(--soft);font-size:15px}
+footer{background:#0006;padding:20px var(--gutter) 28px;color:var(--soft);font-size:15px}
 footer p{margin:0;max-width:75ch}
 #credit{display:flex;align-items:center;gap:12px;margin-top:14px}#credit img{height:14px;width:auto;flex:none}
 dialog{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:8px;background:var(--ink);color:#1c2a2b;overflow:auto}
-dialog::backdrop{background:#041c1fcc}
+dialog::backdrop{background:#000c}
 .box{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
 .face{background:var(--c);color:var(--t);padding:26px 22px;display:flex;flex-direction:column;gap:14px;min-height:430px;box-shadow:inset 8px 0 0 #ffffff33,inset -8px 0 0 #00000022}
 .face h2{margin:0;font:400 clamp(24px,4vw,32px)/1.08 "Bowlby One",Impact,sans-serif;overflow-wrap:break-word}
@@ -104,17 +109,17 @@ dialog::backdrop{background:#041c1fcc}
 .info{padding:16px 22px 20px}
 .bar{display:flex;justify-content:flex-end;gap:4px}
 .bar button{height:44px;padding:0 12px;border:0;border-radius:6px;background:none;color:#1c2a2b;font-weight:600}
-.bar button:hover{background:#0d4a4f1f}
+.bar button:hover{background:#0000001a}
 .bar button:disabled{opacity:.35;cursor:default}
 dl{margin:8px 0 0}
 dl div{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:2px 10px;padding:5px 0}
 dt{font-size:15px}dt small{color:#58696a;font-size:14px}
 dd{margin:0;text-align:end;font-weight:600;font-variant-numeric:tabular-nums}
 dl i{grid-column:1/-1;height:8px;border-radius:2px;background:#d9d2bf;overflow:hidden}
-dl i::before{content:"";display:block;height:100%;width:var(--w);background:#0d4a4f}
+dl i::before{content:"";display:block;height:100%;width:var(--w);background:var(--bars)}
 @media(max-width:760px){#genres button{padding:0 2px;font-size:13px}.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools label:first-child{grid-column:1/-1}.seg{grid-column:1/-1}.seg button{flex:1}#out.stack{grid-template-columns:minmax(0,1fr);gap:16px}.screen{order:-1;top:0;padding-top:6px;background:var(--room)}.pile{--pull:10px;padding-right:10px}.camera{left:auto;right:2px}.dvd.sel small{margin-right:46px}#beam.on{opacity:.6}}
 @media(max-width:560px){.box{grid-template-columns:minmax(0,1fr)}.face{min-height:0}.face strong{font-size:52px}th,td{padding-inline:5px}}
-@media(prefers-reduced-motion:reduce){.dvd,#beam{transition:none}.film.start{animation:none}}
+@media(prefers-reduced-motion:reduce){:root{transition:none}.dvd,#beam{transition:none}.film.start{animation:none}}
 </style>
 </head>
 <body>
@@ -239,6 +244,17 @@ function build({ sheets }) {
 const COLORS = { Drama: '#8f1d2c', Comedy: '#f2b632', Horror: '#1d1d22', 'Sci-Fi': '#2f7fd0', Crime: '#5b6470', Thriller: '#d9481f', Action: '#e8e2d0', Adventure: '#3f8f4f', Musical: '#e88aa8', Western: '#a9632b', Mystery: '#5a3a86', Fantasy: '#79c4b8', Biography: '#c9a27a', Romance: '#d13d6b', Sports: '#1f5fa8',
   // Only used as a second genre so far. They appear once a movie has one as its first genre.
   History: '#7a5c3a', 'Dark comedy': '#b07d12', Sad: '#4f6fa3', Documentary: '#2f8f8a', 'Kung-Fu': '#c23b22', Epic: '#6b7f2a', War: '#4a5a3c', Comic: '#c74fa0', 'Fucked-Up': '#7d1f5e' };
+// The room for each genre: a neighboring hue, not the genre's own, and how strong it is (oklch hue and chroma).
+const ROOMS = { Drama: [350, .075], Comedy: [48, .06], Horror: [22, .09], 'Sci-Fi': [285, .085], Crime: [250, .04], Thriller: [12, .085], Action: [70, .045], Adventure: [185, .055], Musical: [325, .075], Western: [32, .06], Mystery: [315, .075], Fantasy: [220, .06], Biography: [40, .04], Romance: [340, .08], Sports: [235, .065],
+  History: [35, .045], 'Dark comedy': [55, .055], Sad: [240, .055], Documentary: [210, .05], 'Kung-Fu': [18, .085], Epic: [140, .05], War: [150, .035], Comic: [310, .08], 'Fucked-Up': [330, .08] };
+let hue = 200;
+function dress(g) {
+  const [to, tint] = ROOMS[g] || [200, .05];
+  // Take the short way around the color wheel.
+  hue += ((to - hue) % 360 + 540) % 360 - 180;
+  document.documentElement.style.setProperty('--hue', hue);
+  document.documentElement.style.setProperty('--tint', tint);
+}
 // Icons from Material Design Icons (pictogrammers.com), Apache License 2.0. A genre with no icon here shows its name.
 const ICONS = {
   'Drama': 'M8.11,19.45C5.94,18.65 4.22,16.78 3.71,14.35L2.05,6.54C1.81,5.46 2.5,4.4 3.58,4.17L13.35,2.1L13.38,2.09C14.45,1.88 15.5,2.57 15.72,3.63L16.07,5.3L20.42,6.23H20.45C21.5,6.47 22.18,7.53 21.96,8.59L20.3,16.41C19.5,20.18 15.78,22.6 12,21.79C10.42,21.46 9.08,20.61 8.11,19.45V19.45M20,8.18L10.23,6.1L8.57,13.92V13.95C8,16.63 9.73,19.27 12.42,19.84C15.11,20.41 17.77,18.69 18.34,16L20,8.18M16,16.5C15.37,17.57 14.11,18.16 12.83,17.89C11.56,17.62 10.65,16.57 10.5,15.34L16,16.5M8.47,5.17L4,6.13L5.66,13.94L5.67,13.97C5.82,14.68 6.12,15.32 6.53,15.87C6.43,15.1 6.45,14.3 6.62,13.5L7.05,11.5C6.6,11.42 6.21,11.17 6,10.81C6.06,10.2 6.56,9.66 7.25,9.5C7.33,9.5 7.4,9.5 7.5,9.5L8.28,5.69C8.32,5.5 8.38,5.33 8.47,5.17M15.03,12.23C15.35,11.7 16.03,11.42 16.72,11.57C17.41,11.71 17.91,12.24 18,12.86C17.67,13.38 17,13.66 16.3,13.5C15.61,13.37 15.11,12.84 15.03,12.23M10.15,11.19C10.47,10.66 11.14,10.38 11.83,10.53C12.5,10.67 13.03,11.21 13.11,11.82C12.78,12.34 12.11,12.63 11.42,12.5C10.73,12.33 10.23,11.8 10.15,11.19M11.97,4.43L13.93,4.85L13.77,4.05L11.97,4.43Z',
@@ -304,7 +320,7 @@ function draw() {
   const q = key($('q').value), dec = $('decade').value, s = $('sort').value, p = plan(s);
   shown = movies.filter(m => (!genre || m.genre === genre) && (!dec || m.year && Math.floor(m.year / 10) * 10 === +dec) && (!q || key(`${m.title} ${m.genre} ${m.genre2}`).includes(q))).sort(p.cmp);
   const groups = [], scored = p.get ? shown.filter(m => p.get(m) != null).length : 0;
-  const range = items => { const a = p.get && p.get(items[0][0]); return a == null ? '' : `, ${f1(a)} to ${f1(p.get(items.at(-1)[0]))}`; };
+  const range = items => { const a = p.get && p.get(items[0][0]); const z = f1(p.get(items.at(-1)[0])); return a == null ? '' : f1(a) === z ? `, ${z}` : `, ${f1(a)} to ${z}`; };
   shown.forEach((m, i) => { const g = p.group(m, i, scored); if (groups.at(-1)?.g !== g) groups.push({ g, items: [] }); groups.at(-1).items.push([m, i]); });
   const label = s.startsWith('c:') ? s.slice(2) : 'Rating';
   const sections = groups.map(({ g, items }) => `<section><h2>${esc(g)} <span>${p.get && range(items) ? 'scored ' + range(items).slice(2) : plural(items.length)}</span></h2>${view === 'shelf'
@@ -351,6 +367,7 @@ function aim() {
 }
 function project(start) {
   const screen = document.querySelector('.screen');
+  dress(picked?.genre);
   screen.classList.toggle('lit', !!picked);
   $('beam').classList.toggle('on', !!picked);
   screen.querySelector('.pic').innerHTML = picked ? `<div class="film${start ? ' start' : ''}">${details(picked)}</div>` : '<p class="blank">Pick a DVD to play it here.</p>';

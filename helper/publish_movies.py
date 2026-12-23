@@ -11,6 +11,9 @@ Also looks up a poster for each movie on The Movie Database (TMDB) and keeps
 the results in posters.json. This needs an API key in tmdb-key.txt, next to the
 workbook. To correct a wrong poster, set that movie's entry in posters.json to
 {"id": <number from the movie's TMDB address>}.
+
+For the Map tab it collects each movie's cast, crew and themes the same way, in
+links.json.
 """
 import datetime
 import difflib
@@ -33,6 +36,8 @@ NAME = "movies.xlsx"
 # Parts that can hold a sensitivity label or other custom properties.
 DROP = ("docMetadata/", "docProps/custom.xml")
 POSTERS = "posters.json"
+LINKS = "links.json"
+CAST = 12
 KEY_FILE = "tmdb-key.txt"
 TMDB = "https://api.themoviedb.org/3"
 RETRY_DAYS, REFRESH_DAYS = 7, 150
@@ -179,6 +184,49 @@ def update_posters(data, key, known):
     return entries
 
 
+def update_links(posters, key, known):
+    """Return the people and themes of every movie that has been found on TMDB."""
+    today, entries, offline = datetime.date.today(), {}, False
+    for name, found in posters.items():
+        if not found.get("id"):
+            continue
+        entry = known.get(name)
+        if entry and entry["id"] != found["id"]:
+            entry = None
+        if entry and (offline or (today - datetime.date.fromisoformat(entry["on"])).days < REFRESH_DAYS):
+            entries[name] = entry
+            continue
+        if offline:
+            continue
+        try:
+            movie = tmdb(f"/movie/{found['id']}", key, append_to_response="credits,keywords")
+
+            def crew(*jobs):
+                return list(dict.fromkeys(c["name"] for c in movie["credits"]["crew"] if c["job"] in jobs))
+
+            entries[name] = {
+                "id": found["id"],
+                "cast": [c["name"] for c in sorted(movie["credits"]["cast"], key=lambda c: c["order"])[:CAST]],
+                "directors": crew("Director"),
+                "writers": crew("Writer", "Screenplay", "Story", "Novel", "Author"),
+                "music": crew("Original Music Composer"),
+                "camera": crew("Director of Photography"),
+                "themes": [k["name"] for k in movie["keywords"]["keywords"]],
+                "series": (movie.get("belongs_to_collection") or {}).get("name"),
+                "countries": movie.get("origin_country") or [],
+                "language": movie.get("original_language"),
+                "overview": movie.get("overview"),
+                "on": today.isoformat(),
+            }
+        except (OSError, ValueError, KeyError) as e:
+            # Report the kind of failure only, because the address in the error can contain the key.
+            print("cast and themes lookup stopped:", type(e).__name__, getattr(e, "code", ""))
+            offline = True
+            if entry:
+                entries[name] = entry
+    return entries
+
+
 def main():
     workbook, repo = Path(sys.argv[1]).expanduser(), Path(sys.argv[2]).expanduser()
 
@@ -195,14 +243,21 @@ def main():
             git("add", NAME)
             git("commit", "--quiet", "-m", "Update movie list", "--", NAME)
 
-        key_file, posters = workbook.parent / KEY_FILE, repo / POSTERS
-        if key_file.exists():
-            known = json.loads(posters.read_text()) if posters.exists() else {}
-            entries = update_posters(data, key_file.read_text().strip(), known)
+        def update(file, label, collect):
+            path = repo / file
+            known = json.loads(path.read_text()) if path.exists() else {}
+            entries = collect(known)
             if entries != known:
-                posters.write_text(json.dumps(entries, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
-                git("add", POSTERS)
-                git("commit", "--quiet", "-m", "Update posters", "--", POSTERS)
+                path.write_text(json.dumps(entries, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
+                git("add", file)
+                git("commit", "--quiet", "-m", label, "--", file)
+            return entries
+
+        key_file = workbook.parent / KEY_FILE
+        if key_file.exists():
+            key = key_file.read_text().strip()
+            posters = update(POSTERS, "Update posters", lambda known: update_posters(data, key, known))
+            update(LINKS, "Update cast and themes", lambda known: update_links(posters, key, known))
 
         # Also sends a commit left over from a time when the Mac was offline.
         if git("rev-list", "--count", "@{upstream}..HEAD") != "0":

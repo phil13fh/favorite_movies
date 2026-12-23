@@ -89,29 +89,38 @@ section h2 span{font:500 15px/1.2 Barlow,system-ui,sans-serif;color:var(--soft)}
 .film .info{padding:0 12px 10px}.film dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.film dt{font-size:13px}.film dt small{display:none}
 }
 .atlas{display:grid;grid-template-columns:minmax(0,1fr) 330px;height:clamp(560px,86vh,980px);border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:#0b0d12}
-.chart{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#1b2230,#0b0d12 75%)}
+.chart{position:relative;overflow:hidden;background:#8fbcc6}.chart::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px #1b120a59}.zoom,.layers{z-index:1}
 #map{display:block;width:100%;height:100%;cursor:default;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #map.roam{cursor:grab;touch-action:none}#map.held{cursor:grabbing}
-.area{fill:oklch(.33 .062 var(--h));stroke:oklch(.33 .062 var(--h));stroke-width:.8;cursor:pointer;transition:fill .3s,stroke .3s}
-.area:hover,.area.here{fill:oklch(.38 .075 var(--h));stroke:oklch(.38 .075 var(--h))}
-.coast,.border{fill:none;stroke:#fdf3dc;vector-effect:non-scaling-stroke;pointer-events:none;stroke-linecap:round}
-.coast{stroke-width:1.5;opacity:.55}.border{stroke-width:1.2;stroke-dasharray:1 5;opacity:.6}
-#web,#lit{fill:none;stroke-linecap:round}#web path,#lit path{pointer-events:none}#web .reach,#lit .glow{pointer-events:stroke;cursor:pointer}
-#web path{stroke-width:1.3;opacity:.62;vector-effect:non-scaling-stroke;transition:opacity .3s}.sift #web path{opacity:.12}.focus #web path{opacity:.05}#web .reach{stroke-width:9;opacity:0!important}#web g:hover path{stroke-width:3;opacity:1}#web g:hover .reach{stroke-width:9}.focus #web .reach{pointer-events:none}
-#lit path{stroke-width:2.6;vector-effect:non-scaling-stroke}#lit .glow{stroke-width:9;opacity:.25}
-.stop{cursor:pointer;transition:opacity .3s}.stop.dim{opacity:.2}
+.surf,.coast,.border{fill:none;pointer-events:none;stroke-linejoin:round;stroke-linecap:round}
+.surf{stroke:#a9cdd3;stroke-width:26}.coast{stroke:#7f9b94;stroke-width:3}.border{stroke:#8d7f63;stroke-width:1.6;stroke-dasharray:7 5;opacity:.55}
+.area{fill:oklch(.885 .042 var(--h));stroke:oklch(.885 .042 var(--h));stroke-width:1.2;cursor:pointer;transition:fill .3s,stroke .3s}
+.area:hover,.area.here{fill:oklch(.92 .055 var(--h));stroke:oklch(.92 .055 var(--h))}
+.parks{pointer-events:none}.parks path{fill:#b3cf98;stroke:#97b87c;stroke-width:1.2}.parks .trees{fill:#6f9a5b;stroke:none}
+.casing,.paved{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.lane{pointer-events:none}.lane.casing{stroke:#a3977f;stroke-width:8}.lane.paved{stroke:#fbf7ea;stroke-width:5.5}
+.road{cursor:pointer}.road .casing{stroke:#978a70;stroke-width:18}.road .paved{stroke:#fffdf5;stroke-width:15}.road:hover .paved{stroke:#ffe9a8}
+.highway{cursor:pointer}.highway .casing{stroke:color-mix(in srgb,var(--k) 62%,#000);stroke-width:8}.highway .paved{stroke:color-mix(in srgb,var(--k) 86%,#fff);stroke-width:5}
+#web .highway:hover .paved{stroke:var(--k);stroke-width:8}#web .highway:hover .casing{stroke-width:12}
+#lit .casing{stroke:#fff;stroke-width:12}#lit .paved{stroke:var(--k);stroke-width:7}
+.focus #web,.sift #web{opacity:.16}.focus #web{pointer-events:none}
+.stop{cursor:pointer;transition:opacity .3s}.stop.dim{opacity:.22}
+.shade{fill:none;stroke:#0003;stroke-width:3}
 .card{transition:transform .2s}.stop:hover .card,.stop:focus-visible .card{transform:scale(1.18)}.stop.here .card{transform:scale(1.25)}
-.stop.here rect{stroke:#fdf3dc;stroke-width:4}.stop:focus-visible{outline:none}.stop:focus-visible rect{stroke:var(--hot);stroke-width:4}
-#map text{font-family:"Barlow Condensed","Arial Narrow",sans-serif;text-anchor:middle;fill:#fdf3dc;stroke:#0b0d12;paint-order:stroke fill;stroke-linejoin:round}
-.name{display:none;font-size:calc(13px/var(--z));font-weight:600;stroke-width:calc(3px/var(--z));dominant-baseline:hanging;pointer-events:none}
+.stop:focus-visible{outline:none}.stop:focus-visible rect{stroke:#d3202b;stroke-width:4}
+#map text{font-family:"Barlow Condensed","Arial Narrow",sans-serif;text-anchor:middle}
+.name{display:none;font-size:calc(12px/var(--z));font-weight:700;fill:#fff;stroke:#1c1c1c;stroke-width:calc(3px/var(--z));paint-order:stroke fill;stroke-linejoin:round;pointer-events:none}
 .near .name{display:block}
-#map .place{font:400 calc(17px/var(--z)) "Bowlby One",Impact,sans-serif;stroke-width:calc(5px/var(--z));cursor:pointer}.focus .place{opacity:.45}.place:hover,.place.here{opacity:1!important}.place.off{display:none}.place:focus-visible{outline:none;fill:var(--hot)!important}
-#map .tag{dominant-baseline:central;font-size:calc(15px/var(--z));font-weight:700;stroke-width:calc(5px/var(--z));fill:var(--k);cursor:pointer}
+.sign{display:none;font-size:calc(max(9.5px,11px/var(--z)));font-weight:700;fill:#4c4433;letter-spacing:.02em;pointer-events:none}.sign.fits{display:block}.focus .sign{fill:#1c1710}
+#map .place{font:400 calc(16px/var(--z)) "Bowlby One",Impact,sans-serif;fill:#3a2f22;stroke:#fbf5e4;stroke-width:calc(5px/var(--z));paint-order:stroke fill;stroke-linejoin:round;cursor:pointer}.focus .place{opacity:.55}.place:hover,.place.here{opacity:1!important}.place.off{display:none}.place:focus,.stop:focus{outline:none}.place:focus-visible{fill:#d3202b!important}
+.tag{cursor:pointer}.tag rect{fill:var(--k);stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}#map .tag text{fill:#fff;font-weight:700;dominant-baseline:central}
+#pin{fill:#d3202b;stroke:#fff;stroke-width:1.5;fill-rule:evenodd;pointer-events:none}
+.compass{position:absolute;right:14px;top:12px;width:76px;height:82px;pointer-events:none}.compass circle{fill:none;stroke:#3a2f22;stroke-width:1.2}.compass path{fill:#fbf5e4;stroke:#3a2f22;stroke-width:1.2;stroke-linejoin:round}.compass .north{fill:#d3202b}.compass text{font:400 12px "Bowlby One",Impact,sans-serif;text-anchor:middle;fill:#3a2f22}
 .zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
 .zoom button{min-width:40px;height:36px;border:1px solid #fdf3dc66;border-radius:6px;background:#0b0d12d9;font-size:20px;line-height:1;font-weight:600}.zoom .whole{font-size:14px;padding:0 12px}
 .layers{position:absolute;left:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px}
 .layers button{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid #fdf3dc66;border-radius:6px;background:#0b0d12d9;font-size:14px}
-.layers button::before{content:"";width:18px;height:4px;border-radius:2px;background:var(--k)}.layers [aria-pressed=false]{color:#fdf3dc99}.layers [aria-pressed=false]::before{background:none;box-shadow:inset 0 0 0 1px var(--k)}
+.layers button{color:#fdf3dc}.layers button::before{content:"";width:18px;height:4px;border-radius:2px;background:var(--k)}.layers [aria-pressed=false]{color:#fdf3dc99}.layers [aria-pressed=false]::before{background:none;box-shadow:inset 0 0 0 1px var(--k)}
 .guide{overflow:auto;padding:18px 18px 24px;background:var(--deep);border-left:2px solid var(--ink);font-size:15px;line-height:1.4}
 .guide h2{margin:0 0 8px;font:400 23px/1.15 "Bowlby One",Impact,sans-serif;overflow-wrap:break-word}
 .guide h3{margin:20px 0 8px;font:700 19px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}.guide p{margin:0 0 10px;color:var(--soft)}
@@ -143,7 +152,7 @@ dt{font-size:15px}dt small{color:#58696a;font-size:14px}
 dd{margin:0;text-align:end;font-weight:600;font-variant-numeric:tabular-nums}
 dl i{grid-column:1/-1;height:8px;border-radius:2px;background:#d9d2bf;overflow:hidden}
 dl i::before{content:"";display:block;height:100%;width:var(--w);background:var(--bars)}
-@media(max-width:760px){.atlas{display:block;height:auto}.chart{height:min(160vw,74vh)}.zoom{bottom:auto;top:8px;right:8px}.zoom [data-zoom]:not(.whole){display:none}.layers{position:absolute;left:8px;right:8px;bottom:8px;flex-wrap:nowrap;justify-content:space-between}.guide{border:0;border-top:2px solid var(--ink)}#map .place{font-size:calc(11px/var(--z));stroke-width:calc(3.5px/var(--z))}#map .tag{font-size:calc(13px/var(--z))}.layers button{height:36px;padding:0 7px;gap:5px;font-size:13px;white-space:nowrap}.layers button::before{width:12px}#genres button{padding:0 2px;font-size:13px}.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools label:first-child{grid-column:1/-1}.seg{grid-column:1/-1}.seg button{flex:1}#out.stack{grid-template-columns:minmax(0,1fr);gap:16px}.screen{order:-1;top:0;padding-top:6px;background:var(--room)}.pile{--pull:10px;padding-right:10px}.camera{left:auto;right:2px}.dvd.sel small{margin-right:46px}#beam.on{opacity:.6}}
+@media(max-width:760px){.atlas{display:block;height:auto}.chart{height:min(160vw,74vh)}.zoom{bottom:auto;top:8px;right:8px}.zoom [data-zoom]:not(.whole),#map:not(.roam)~.zoom{display:none}.layers{position:absolute;left:8px;right:8px;bottom:8px;flex-wrap:nowrap;justify-content:space-between}.guide{border:0;border-top:2px solid var(--ink)}#map .place{font-size:calc(10.5px/var(--z));stroke-width:calc(3.5px/var(--z))}.compass{left:8px;right:auto;top:8px;width:48px;height:52px}.layers button{height:36px;padding:0 7px;gap:5px;font-size:13px;white-space:nowrap}.layers button::before{width:12px}#genres button{padding:0 2px;font-size:13px}.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools label:first-child{grid-column:1/-1}.seg{grid-column:1/-1}.seg button{flex:1}#out.stack{grid-template-columns:minmax(0,1fr);gap:16px}.screen{order:-1;top:0;padding-top:6px;background:var(--room)}.pile{--pull:10px;padding-right:10px}.camera{left:auto;right:2px}.dvd.sel small{margin-right:46px}#beam.on{opacity:.6}}
 @media(max-width:560px){.face{min-height:0}.face strong{font-size:52px}}
 @media(prefers-reduced-motion:reduce){:root{transition:none}.dvd,#beam,.stop,.card,#web path{transition:none}.film.start{animation:none}}
 </style>
@@ -428,6 +437,10 @@ const THEMES = {
   'Satire': 'satire|social satire|parody|mockumentary', 'Buddy comedies': 'buddy cop|buddy comedy|crude humor', 'Martial arts': 'martial arts|kung fu|master', 'Superheroes': 'superhero|hero|villain', 'Showbiz': 'hollywood|old hollywood|filmmaking|film in film', 'Reporters': 'journalism|journalist|reporter|photographer', 'Addiction': 'drug addiction|alcoholism|alcoholic|junkie', 'Animated': '3d animation|cartoon|pixar', 'Musicals': 'musical',
   'New York': 'new york city|long island, new york', 'Los Angeles': 'los angeles, california', 'London': 'london, england', 'South Korea': 'south korea|seoul, south korea', 'The 1970s': '1970s', 'The 1980s': '1980s', 'Snowbound': 'winter|cold|snowstorm', 'Wild animals': 'animal attack|animals|bear'
 };
+// What each theme's road is called. A theme without a name here gets "Road" after it.
+const ROADS = {
+  'Revenge': 'Revenge Road', 'Survival': 'Survival Trail', 'Serial killers': 'Serial Killer Street', 'Hitmen': 'Hitman Way', 'Gangsters': 'Gangster Boulevard', 'Heists': 'Heist Street', 'Con artists': 'Con Artist Court', 'Spies': 'Spy Street', 'Detectives': 'Detective Drive', 'Vanishings': 'Vanishing Lane', 'Dystopias': 'Dystopia Drive', 'Zombies': 'Zombie Crossing', 'Aliens': 'Alien Avenue', 'Space travel': 'Rocket Road', 'Time travel and loops': 'Time Loop', 'Lost memories': 'Memory Lane', 'Paranoia': 'Paranoia Place', 'Trapped': 'Dead End Street', 'Monsters': 'Monster Mile', 'Cults and faith': 'Church Street', 'Coming of age': 'Schoolhouse Road', 'Parents and children': 'Family Circle', 'Marriage trouble': 'Splitsville Road', 'Friendship': 'Friendship Way', 'Grief': 'Weeping Willow Lane', 'True stories': 'True Story Street', 'World War II': 'War Memorial Drive', 'Vietnam War': 'Vietnam Veterans Way', 'Dictators': 'Dictator Drive', 'Race in America': 'Justice Avenue', 'Greed': 'Greed Street', 'Satire': 'Satire Street', 'Buddy comedies': 'Buddy Boulevard', 'Martial arts': 'Kung Fu Alley', 'Superheroes': 'Superhero Highway', 'Showbiz': 'Showbiz Boulevard', 'Reporters': 'Press Row', 'Addiction': 'Last Call Lane', 'Animated': 'Cartoon Court', 'Musicals': 'Broadway', 'New York': 'New York Avenue', 'Los Angeles': 'Los Angeles Boulevard', 'London': 'London Road', 'South Korea': 'Seoul Street', 'The 1970s': 'Seventies Street', 'The 1980s': 'Eighties Avenue', 'Snowbound': 'Snowbound Pass', 'Wild animals': 'Wildlife Way'
+};
 // The map's areas: name, hue, rough position, and what pulls a movie there (TMDB keywords, then the workbook's genres).
 const AREAS = [
   ['Outer Space', 265, [210, 170], 'space:3|space travel:3|space mission:3|spacecraft:2|spaceship:2|astronaut:3|alien:3|alien planet:3|alien invasion:3|space marine:2|artificial intelligence (a.i.):1', { 'Sci-Fi': 2 }],
@@ -444,10 +457,13 @@ const AREAS = [
   ['Wartime', 110, [1300, 820], 'world war ii:4|nazi:3|nazi germany:3|concentration camp:3|vietnam war:4|war:3|army:2|military:2|soldiers:2|communism:3|fascism:3|national socialism:3|cold war:2|dictator:3|coup d\'etat:2|1910s:2|atomic bomb:2|genocide:2', { War: 4, History: 3 }],
   ['The Frontier', 65, [1580, 500], 'wilderness:4|bounty hunter:4|neo-western:4|desert:2|sheriff:1.5|texas:2|sea:3|island:2|animal attack:2|bear:2|gun battle:2|nature:2|19th century:1.5|quest:1.5|survival:2|expedition:2|faith:1', { Western: 5, Adventure: 2, Epic: 2 }]
 ].map(([name, hue, at, words, genres]) => ({ name, hue, at, genres, words: Object.fromEntries(words.split('|').map(w => { const i = w.lastIndexOf(':'); return [w.slice(0, i), +w.slice(i + 1)]; })) }));
-const KINDS = { theme: ['Themes', '#3fd6c4'], actor: ['Actors', '#ffb02e'], director: ['Directors', '#ff5a3c'], score: ['Top scores', '#c9a2ff'] };
+// Each kind of road: its name, its color in the panel and its color on the map.
+const KINDS = { theme: ['Themes', '#3fd6c4', '#0b8d80'], actor: ['Actors', '#ffb02e', '#f0a01c'], director: ['Directors', '#ff5a3c', '#dc4a2e'], score: ['Top scores', '#c9a2ff', '#7b52c7'], genre: ['Genres', '#d8cfb8', '#75684f'] };
+// The highways that can be shown across the city, and how many movies one needs.
+const LAYERS = { actor: ['Actor highways', 6], director: ['Director avenues', 5], score: ['Top scores', 2] };
 const TOP = 12;
 
-let links = {}, map = null, spot = null, layers = { theme: true, actor: true, director: true, score: false };
+let links = {}, map = null, spot = null, layers = { actor: true, director: true, score: false };
 const slug = m => `${m.title.toLowerCase()}|${m.year ?? ''}`;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -463,6 +479,7 @@ function weave() {
     (l.cast || []).forEach(name => add('actor', name, m));
     (l.directors || []).forEach(name => add('director', name, m));
   });
+  mapped.forEach(m => [m.genre, m.genre2].filter(Boolean).forEach(g => add('genre', g, m)));
   weights.forEach(([k]) => mapped.filter(m => m.s[k] != null).sort((a, b) => b.s[k] - a.s[k] || byRating(a, b)).slice(0, TOP).forEach(m => add('score', k, m)));
   return [...all.values()].filter(t => t.on.length > 1);
 }
@@ -470,14 +487,110 @@ function areaScores(m) {
   const words = (links[slug(m)]?.themes) || [];
   return AREAS.map(a => words.reduce((n, w) => n + (a.words[w] || 0), 0) + (a.genres[m.genre] || 0) + (a.genres[m.genre2] || 0) * .5);
 }
-// Pushes overlapping circles apart, or ovals when tall is over 1.
-function separate(list, gap, force, tall = 1) {
+// Pushes overlapping boxes apart, the shortest way.
+function separate(list, gap) {
   for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
-    const a = list[i], b = list[j], need = a.r + b.r + gap, dx = b.x - a.x || .01, dy = (b.y - a.y || .01) / tall, d = Math.hypot(dx, dy);
-    if (d < need) { const k = (need - d) / d * force; a.x -= dx * k; a.y -= dy * k * tall; b.x += dx * k; b.y += dy * k * tall; }
+    const a = list[i], b = list[j], dx = b.x - a.x, dy = b.y - a.y, px = (a.w + b.w) / 2 + gap - Math.abs(dx), py = (a.h + b.h) / 2 + gap - Math.abs(dy);
+    if (px <= 0 || py <= 0) continue;
+    if (px < py) { const k = px * .25 * (dx < 0 ? -1 : 1); a.x -= k; b.x += k; } else { const k = py * .25 * (dy < 0 ? -1 : 1); a.y -= k; b.y += k; }
   }
 }
-// Connects the movies on a line with the least amount of thread.
+const SLOT = 64, ROW = 206, SIDE = 9;
+// Divides an area's movies over roads, so that everything on a road has that road's theme or person in common.
+function pave(area, threads) {
+  let left = [...area.on];
+  const roads = [], open = threads.filter(t => t.kind !== 'score');
+  while (left.length) {
+    let best = null, most = 0;
+    for (const t of open) {
+      const has = roads.find(o => o.t === t);
+      const on = left.filter(n => t.on.includes(n));
+      if (on.length < (t.kind === 'genre' || has ? 1 : 2) || has && has.on.length + on.length > 10) continue;
+      const k = Math.min(on.length, 7) * { theme: 1, actor: .8, director: 1.05, genre: .3 }[t.kind] + t.pull * .12;
+      if (k > most) { most = k; best = { t, on }; }
+    }
+    if (!best) { roads.push({ t: null, on: left }); break; }
+    best.on = best.on.sort((a, b) => byRating(a.m, b.m)).slice(0, 8);
+    // An area has one road for each thing.
+    const same = roads.find(o => o.t === best.t);
+    same ? same.on.push(...best.on) : roads.push(best);
+    left = left.filter(n => !best.on.includes(n));
+  }
+  // Nobody lives alone: a movie by itself joins a road it fits on, or shares a new one with a movie from a long road.
+  roads.filter(o => o.on.length === 1).forEach(o => {
+    const [n] = o.on, others = roads.filter(l => l !== o && l.on.length);
+    const fits = others.filter(l => l.t?.on.includes(n) && l.on.length < 10).sort((a, b) => (a.t.kind === 'genre') - (b.t.kind === 'genre') || a.on.length - b.on.length)[0];
+    if (fits) { fits.on.push(n); o.on = []; return; }
+    for (const t of n.threads.filter(t => t.kind !== 'score').sort((a, b) => b.pull - a.pull)) {
+      const from = others.find(l => l.on.length > (t.pull ? 3 : 2) && l.on.some(m => t.on.includes(m)));
+      if (from) { const m = from.on.find(m => t.on.includes(m)); from.on = from.on.filter(x => x !== m); o.t = t; o.on = [n, m]; return; }
+    }
+  });
+  roads.splice(0, roads.length, ...roads.filter(o => o.on.length));
+  roads.forEach(o => { o.area = area; o.cols = Math.ceil(o.on.length / 2); o.len = Math.max(o.cols * SLOT + 10, (o.t ? say(o.t).length : 0) * 6.4 + 26); });
+  // Set the roads out in rows, long ones first.
+  const wide = Math.max(...roads.map(o => o.len), Math.sqrt(roads.reduce((n, o) => n + (o.len + 34) * ROW, 0) * 1.25));
+  area.rows = [];
+  roads.sort((a, b) => b.len - a.len).forEach(o => { let row = area.rows.find(l => l.used + o.len + 34 <= wide + 1); if (!row) area.rows.push(row = { used: -34, roads: [] }); row.roads.push(o); row.used += o.len + 34; });
+  area.w = Math.max(...area.rows.map(l => l.used)); area.h = area.rows.length * ROW - 26; area.roads = roads;
+}
+// Puts the area's roads, and the movies along both sides of them, in place.
+function settle(area, turn) {
+  const cos = Math.cos(turn), sin = Math.sin(turn), at = (x, y) => ({ x: area.x + x * cos - y * sin, y: area.y + x * sin + y * cos });
+  area.rows.forEach((row, r) => {
+    const spare = Math.max(0, area.w - row.used), y = -area.h / 2 + 90 + r * ROW;
+    let x = -area.w / 2 + spare * (r % 2 ? .75 : .25);
+    row.roads.forEach(o => {
+      const bow = (r % 2 ? 1 : -1) * Math.min(12, o.len * .035), curve = u => at(x + o.len * u, y + bow * 4 * u * (1 - u) - bow / 2);
+      o.line = Array.from({ length: 13 }, (_, i) => curve(i / 12));
+      o.on.forEach((n, i) => {
+        const up = i % 2 === 0, side = Math.ceil((o.on.length - (up ? 0 : 1)) / 2), c = Math.floor(i / 2), u = (c + .5) / side, p = curve(u);
+        n.door = p; n.road = o; n.x = p.x; n.y = p.y + (up ? -1 : 1) * (SIDE + 3 + n.h / 2);
+      });
+      x += o.len + 34;
+    });
+  });
+  // Plain lanes join the roads in a row, and the rows at alternating ends.
+  area.lanes = area.rows.flatMap(l => l.roads.slice(1).map((o, i) => [l.roads[i].line[12], o.line[0]])).concat(area.rows.slice(1).map((row, i) => { const a = area.rows[i].roads, b = row.roads; return i % 2 ? [a[0].line[0], b[0].line[0]] : [a.at(-1).line[12], b.at(-1).line[12]]; }));
+}
+
+/* Finding the way between two movies without running over a poster */
+const CELL = 13;
+function grid(nodes, box) {
+  const w = Math.ceil(box.w / CELL) + 1, h = Math.ceil(box.h / CELL) + 1, cost = new Float32Array(w * h).fill(1);
+  const mark = (x0, y0, x1, y1, v) => { for (let y = Math.max(0, Math.ceil((y0 - box.y) / CELL)); y <= Math.min(h - 1, (y1 - box.y) / CELL); y++) for (let x = Math.max(0, Math.ceil((x0 - box.x) / CELL)); x <= Math.min(w - 1, (x1 - box.x) / CELL); x++) cost[y * w + x] = v; };
+  nodes.forEach(n => mark(n.x - n.w / 2 - 5, n.y - n.h / 2 - 5, n.x + n.w / 2 + 5, n.y + n.h / 2 + 5, 60));
+  nodes.forEach(n => n.road.line.forEach(p => mark(p.x - 6, p.y - 6, p.x + 6, p.y + 6, 1.25)));
+  return { w, h, cost, x: box.x, y: box.y };
+}
+const STEPS = [[1, 0, 1], [1, 1, 1.414], [0, 1, 1], [-1, 1, 1.414], [-1, 0, 1], [-1, -1, 1.414], [0, -1, 1], [1, -1, 1.414]];
+function path(g, a, b) {
+  const spot = p => Math.min(g.h - 1, Math.max(0, Math.round((p.y - g.y) / CELL))) * g.w + Math.min(g.w - 1, Math.max(0, Math.round((p.x - g.x) / CELL)));
+  const s = spot(a), t = spot(b), tx = t % g.w, ty = (t / g.w) | 0, best = new Float32Array(g.w * g.h).fill(Infinity), from = new Int32Array(g.w * g.h).fill(-1), dir = new Int8Array(g.w * g.h).fill(-1), done = new Uint8Array(g.w * g.h);
+  const heap = [], up = (k, v) => { let i = heap.push([k, v]) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+  const down = () => { const top = heap[0], end = heap.pop(); if (heap.length) { heap[0] = end; for (let i = 0; ;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[i][0] <= heap[c][0]) break; [heap[c], heap[i]] = [heap[i], heap[c]]; i = c; } } return top[1]; };
+  best[s] = 0; up(0, s);
+  while (heap.length) {
+    const c = down();
+    if (c === t) break;
+    if (done[c]) continue;
+    done[c] = 1;
+    const x = c % g.w, y = (c / g.w) | 0;
+    for (let d = 0; d < 8; d++) {
+      const nx = x + STEPS[d][0], ny = y + STEPS[d][1];
+      if (nx < 0 || ny < 0 || nx >= g.w || ny >= g.h) continue;
+      const n = ny * g.w + nx, bend = dir[c] < 0 ? 0 : Math.min((d - dir[c] + 8) % 8, (dir[c] - d + 8) % 8), k = best[c] + STEPS[d][2] * g.cost[n] + bend * .7;
+      if (k < best[n]) { best[n] = k; from[n] = c; dir[n] = d; const ax = Math.abs(nx - tx), ay = Math.abs(ny - ty); up(k + Math.max(ax, ay) + .414 * Math.min(ax, ay), n); }
+    }
+  }
+  const cells = [];
+  for (let c = t; c >= 0; c = from[c]) cells.push(c);
+  cells.reverse();
+  const pts = cells.map(c => ({ x: g.x + (c % g.w) * CELL, y: g.y + ((c / g.w) | 0) * CELL }));
+  // Keep only the corners.
+  return [{ x: a.x, y: a.y }, ...pts.slice(1, -1).filter((p, i, all) => { const l = pts[i], r = pts[i + 2]; return (p.x - l.x) * (r.y - p.y) !== (p.y - l.y) * (r.x - p.x); }), { x: b.x, y: b.y }];
+}
+// Connects the movies on a line with the least amount of road.
 function route(on) {
   const left = on.slice(1).map(n => ({ n, from: on[0] })), out = [];
   while (left.length) {
@@ -488,9 +601,20 @@ function route(on) {
   }
   return out;
 }
+// The way from one movie to another, remembered for next time. Ways used before cost a little more, so roads spread out.
+function way(a, b) {
+  const id = `${map.nodes.indexOf(a)}-${map.nodes.indexOf(b)}`;
+  return map.ways[id] ??= path(map.grid, a.door, b.door);
+}
+const drive = t => t.path ??= t.route.map(([a, b]) => {
+  const pts = way(a, b), g = map.grid;
+  pts.slice(1).forEach((p, i) => { const q = pts[i], n = Math.ceil(dist(p, q) / CELL); for (let k = 0; k <= n; k++) { const c = Math.round((q.y + (p.y - q.y) * k / n - g.y) / CELL) * g.w + Math.round((q.x + (p.x - q.x) * k / n - g.x) / CELL); if (g.cost[c] < 3) g.cost[c] += .35; } });
+  return pts;
+});
+
 // The land around one movie: a circle, cut halfway to each neighbor. Each side remembers the neighbor behind it.
 function land(node, nodes, reach) {
-  let poly = Array.from({ length: 28 }, (_, i) => ({ x: node.x + reach * Math.cos(i / 14 * Math.PI), y: node.y + reach * Math.sin(i / 14 * Math.PI), side: null }));
+  let poly = Array.from({ length: 36 }, (_, i) => ({ x: node.x + reach * Math.cos(i / 18 * Math.PI), y: node.y + reach * Math.sin(i / 18 * Math.PI), side: null }));
   for (const o of nodes) {
     if (o === node || dist(o, node) > reach * 2) continue;
     const mx = (o.x + node.x) / 2, my = (o.y + node.y) / 2, nx = o.x - node.x, ny = o.y - node.y, f = p => (p.x - mx) * nx + (p.y - my) * ny, next = [];
@@ -512,35 +636,34 @@ function survey(tall) {
     return node;
   });
   const ranked = movies.filter(m => m.rating != null).sort(byRating);
-  nodes.forEach(n => { const i = ranked.indexOf(n.m); n.w = i < 0 ? 32 : 32 + 22 * (1 - i / ranked.length) ** 1.6; n.h = n.w * 1.5; n.r = n.w * .62; });
+  nodes.forEach(n => { const i = ranked.indexOf(n.m); n.w = i < 0 ? 34 : 34 + 20 * (1 - i / ranked.length) ** 1.6; n.h = n.w * 1.5; });
   const at = new Map(nodes.map(n => [n.m, n]));
-  threads.forEach(t => { t.on = t.on.map(m => at.get(m)); t.pull = t.kind === 'score' ? 0 : Math.log(movies.length / t.on.length) * { theme: .8, actor: 1, director: 1.4 }[t.kind]; t.on.forEach(n => n.threads.push(t)); });
+  threads.forEach(t => { t.on = t.on.map(m => at.get(m)); t.pull = t.kind === 'score' || t.kind === 'genre' ? 0 : Math.log(movies.length / t.on.length) * { theme: .8, actor: 1, director: 1.4 }[t.kind]; t.on.forEach(n => n.threads.push(t)); });
 
   const used = areas.filter(a => a.on.length);
-  used.forEach(a => { a.home = [a.x, a.y]; a.r = Math.sqrt(a.on.reduce((n, o) => n + (o.w * .5 + 7) * (o.h * .5 + 11), 0)) * 1.12; });
-  for (let i = 0; i < 300; i++) { used.forEach(a => { a.x += (a.home[0] - a.x) * .02; a.y += (a.home[1] - a.y) * .02; }); separate(used, 40, .3); }
-  // Start each area as a spiral, best rated in the middle, then let the lines pull related movies together.
-  used.forEach(a => a.on.sort((p, q) => byRating(p.m, q.m)).forEach((n, i) => { const d = a.r * Math.sqrt((i + .3) / a.on.length) * .9, turn = i * 2.39996; n.x = a.x + d * Math.cos(turn); n.y = a.y + d * Math.sin(turn); }));
-  const ties = [];
-  nodes.forEach((a, i) => nodes.slice(i + 1).forEach(b => { const k = a.threads.reduce((n, t) => n + (t.pull && b.threads.includes(t) ? t.pull : 0), 0); if (k) { ties.push([a, b, k]); } }));
-  for (let i = 0; i < 260; i++) {
-    const cool = 1 - i / 260;
-    ties.forEach(([a, b, k]) => { const d = dist(a, b) || 1, f = Math.min(.02, k * .0016) * cool * Math.min(1, 260 / d), dx = (b.x - a.x) * f, dy = (b.y - a.y) * f; a.x += dx; a.y += dy; b.x -= dx; b.y -= dy; });
-    nodes.forEach(n => {
-      const lean = n.next ? Math.max(0, n.pull - .5) * .5 : 0, tx = n.area.x + (n.next ? (n.next.x - n.area.x) * lean : 0), ty = n.area.y + (n.next ? (n.next.y - n.area.y) * lean : 0);
-      n.x += (tx - n.x) * .045 * cool; n.y += (ty - n.y) * .045 * cool;
-      const d = dist(n, n.area), most = n.area.r * .95;
-      if (d > most) { n.x += (n.area.x - n.x) * (1 - most / d); n.y += (n.area.y - n.y) * (1 - most / d); }
-    });
-    separate(nodes, 7, .45, 1.55);
-  }
-  for (let i = 0; i < 60; i++) separate(nodes, 7, .5, 1.55);
+  used.forEach(a => pave(a, threads));
+  used.forEach(a => { a.home = [a.x, a.y] = [a.x * 1.25, a.y * 1.3]; });
+  for (let i = 0; i < 500; i++) { if (i < 400) used.forEach(a => { a.x += (a.home[0] - a.x) * .01; a.y += (a.home[1] - a.y) * .01; }); separate(used, 58); }
+  used.forEach((a, i) => settle(a, [-.07, .05, -.04, .08, .06, -.05, .03, -.06, .04, .07, -.03, .05, -.08][i % 13]));
 
-  const box = bounds(nodes, 78);
-  box.y -= tall ? 60 : 0; box.h += tall ? 130 : 45;
+  const box = bounds(nodes, 100);
+  box.y -= tall ? 90 : 0; box.h += tall ? 200 : 40;
   threads.forEach(t => t.route = route(t.on));
-  nodes.forEach(n => n.land = land(n, nodes, 66));
-  return { nodes, threads, areas: used, box, tall, at };
+  nodes.forEach(n => n.land = land(n, nodes, 112));
+  return { nodes, threads, areas: used, box, tall, at, ways: {}, grid: grid(nodes, box), parks: parks(nodes, used) };
+}
+// Green spots where there is room on land.
+function parks(nodes, areas) {
+  const box = bounds(nodes, 60), found = [], roads = areas.flatMap(a => [...a.roads.flatMap(o => o.line), ...a.lanes.flatMap(([p, q]) => [0, .25, .5, .75, 1].map(u => ({ x: p.x + (q.x - p.x) * u, y: p.y + (q.y - p.y) * u })))]), names = areas.map(a => ({ x: a.x, y: Math.min(...a.on.map(n => n.y - n.h / 2)) - 18 }));
+  for (let x = box.x; x < box.x + box.w; x += 16) for (let y = box.y; y < box.y + box.h; y += 16) {
+    const p = { x, y }, by = o => Math.abs(o.x - x) < 130 && Math.abs(o.y - y) < 130, close = nodes.filter(by), near = Math.min(...close.map(n => dist(n, p)));
+    if (near > 88 || near < 40) continue;
+    const r = Math.min(34, ...close.map(n => Math.hypot(Math.max(0, Math.abs(n.x - x) - n.w / 2), Math.max(0, Math.abs(n.y - y) - n.h / 2)) - 7), ...roads.filter(by).map(o => dist(o, p) - 16), ...names.map(o => Math.hypot(Math.max(0, Math.abs(o.x - x) - 110), Math.max(0, Math.abs(o.y - y) - 14)) - 4));
+    if (r > 15) found.push({ x, y, r });
+  }
+  const out = [];
+  found.sort((a, b) => b.r - a.r).forEach(p => { if (out.length < 16 && out.every(o => dist(o, p) > 190)) out.push(p); });
+  return out;
 }
 function bounds(nodes, pad) {
   const x0 = Math.min(...nodes.map(n => n.x - n.w / 2)) - pad, x1 = Math.max(...nodes.map(n => n.x + n.w / 2)) + pad, y0 = Math.min(...nodes.map(n => n.y - n.h / 2)) - pad, y1 = Math.max(...nodes.map(n => n.y + n.h / 2)) + pad;
@@ -553,26 +676,37 @@ function kin(node, count) {
 }
 
 const pt = p => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
-// A slightly slack thread between two movies.
-const strand = (a, b) => { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, s = .08; return `M${pt(a)}Q${pt({ x: mx - (b.y - a.y) * s, y: my + (b.x - a.x) * s })} ${pt(b)}`; };
+// A road through these points, with rounded corners.
+const street = p => p.length < 3 ? `M${p.map(pt).join('L')}` : `M${pt(p[0])}` + p.slice(1, -1).map((c, i) => { const a = p[i], b = p[i + 2], da = dist(a, c) || 1, db = dist(c, b) || 1, r = Math.min(16, da / 2, db / 2); return `L${pt({ x: c.x + (a.x - c.x) * r / da, y: c.y + (a.y - c.y) * r / da })}Q${pt(c)} ${pt({ x: c.x + (b.x - c.x) * r / db, y: c.y + (b.y - c.y) * r / db })}`; }).join('') + `L${pt(p.at(-1))}`;
+const smooth = p => `M${pt(p[0])}` + p.slice(1).map(q => `L${pt(q)}`).join('');
+// Points along a road, for its name.
+function along(p, u) { let d = u * p.slice(1).reduce((n, q, i) => n + dist(p[i], q), 0); for (let i = 1; i < p.length; i++) { const l = dist(p[i - 1], p[i]); if (d <= l && l) return { x: p[i - 1].x + (p[i].x - p[i - 1].x) * d / l, y: p[i - 1].y + (p[i].y - p[i - 1].y) * d / l }; d -= l; } return p.at(-1); }
 const thumb = (m, size) => { const p = posters[slug(m)]?.poster; return /^\/[\w.-]+$/.test(p ?? '') ? `https://image.tmdb.org/t/p/${size}${p}` : ''; };
 
 // Splits a name into two lines of about the same length.
 const fold = t => { const cut = [...t].map((c, i) => c === ' ' ? i : -1).filter(i => i > 0).sort((a, b) => Math.abs(a - t.length / 2) - Math.abs(b - t.length / 2))[0]; return [t.slice(0, cut), t.slice(cut + 1)]; };
+// A soft, uneven round shape for a park.
+const blob = ({ x, y, r }) => { const p = Array.from({ length: 9 }, (_, i) => { const k = r * (.86 + .14 * Math.sin(i * 2.3 + x)); return { x: x + k * Math.cos(i / 4.5 * Math.PI), y: y + k * Math.sin(i / 4.5 * Math.PI) }; }), mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }); return `M${pt(mid(p[8], p[0]))}` + p.map((q, i) => `Q${pt(q)} ${pt(mid(q, p[(i + 1) % 9]))}`).join('') + 'Z'; };
 function drawMap() {
   const tall = phone.matches;
   if (!map || map.tall !== tall) { map = survey(tall); map.cam = null; if (spot?.node) spot.node = map.at.get(spot.node.m); if (spot?.thread) spot.thread = map.threads.find(t => t.id === spot.thread.id); if (spot?.area) spot.area = map.areas.find(a => a.name === spot.area.name); }
   const { nodes, areas } = map;
   const borders = nodes.flatMap(n => n.land.map((p, i) => ({ p, q: n.land[(i + 1) % n.land.length], n })).filter(({ p }) => !p.side || p.side.area !== n.area));
+  const roads = areas.flatMap(a => a.roads);
   $('out').innerHTML = `<div class="atlas"><div class="chart"><svg id="map" role="group" aria-label="Map of the movies"><g id="world">
     <g>${areas.map((a, i) => `<path class="area" data-area="${i}" style="--h:${a.hue}" d="${a.on.map(n => `M${n.land.map(pt).join('L')}Z`).join('')}"/>`).join('')}</g>
-    <path class="coast" d="${borders.filter(b => !b.p.side).map(b => `M${pt(b.p)}L${pt(b.q)}`).join('')}"/><path class="border" d="${borders.filter(b => b.p.side).map(b => `M${pt(b.p)}L${pt(b.q)}`).join('')}"/>
-    <g id="web"></g><g id="lit"></g>
-    <g>${nodes.map((n, i) => { const src = thumb(n.m, 'w154'); return `<g class="stop" data-n="${i}" tabindex="0" role="button" aria-label="${esc(n.m.title)}, ${n.m.year ?? 'year unknown'}, ${f1(n.m.rating)}" transform="translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})"><g class="card"><rect x="${-n.w / 2 - 2}" y="${-n.h / 2 - 2}" width="${n.w + 4}" height="${n.h + 4}" rx="3" fill="${colorOf(n.m.genre)}"/>${src ? `<image href="${src}" x="${-n.w / 2}" y="${-n.h / 2}" width="${n.w}" height="${n.h}" preserveAspectRatio="xMidYMid slice"/>` : ''}</g><text class="name" y="${n.h / 2 + 3}">${esc(n.m.title.length > 24 ? n.m.title.slice(0, 22).trim() + '…' : n.m.title)}</text></g>`; }).join('')}</g>
-    <g id="tags"></g>
+    <path class="surf" d="${borders.filter(b => !b.p.side).map(b => `M${pt(b.p)}L${pt(b.q)}`).join('')}"/><path class="coast" d="${borders.filter(b => !b.p.side).map(b => `M${pt(b.p)}L${pt(b.q)}`).join('')}"/><path class="border" d="${borders.filter(b => b.p.side).map(b => `M${pt(b.p)}L${pt(b.q)}`).join('')}"/>
+    <g class="parks">${map.parks.map(p => `<path d="${blob(p)}"/><path class="trees" d="${[[-.4, .1], [.05, -.35], [.4, .2]].map(([x, y]) => `M${pt({ x: p.x + x * p.r, y: p.y + y * p.r + 5 })}v-4m-5 0h10l-5 -9z`).join('')}"/>`).join('')}</g>
+    ${['casing', 'paved'].map(c => `<path class="lane ${c}" d="${areas.flatMap(a => a.lanes).map(smooth).join('')}"/>`).join('')}
+    <g id="web"></g>
+    <g>${roads.map((o, i) => `<g class="road" ${o.t ? `data-thread="${esc(o.t.id)}"` : ''}><path class="casing" d="${smooth(o.line)}"/><path class="paved" id="road-${i}" d="${smooth(o.line)}"/></g>`).join('')}</g>
+    <g id="lit"></g>
+    <g>${roads.map((o, i) => o.t ? `<text class="sign" data-min="${(say(o.t).length * 5.3 / (o.len - 8)).toFixed(2)}"><textPath href="#road-${i}" startOffset="50%"><tspan dy=".34em">${esc(say(o.t))}</tspan></textPath></text>` : '').join('')}</g>
+    <g>${nodes.map((n, i) => { const src = thumb(n.m, 'w154'); return `<g class="stop" data-n="${i}" tabindex="0" role="button" aria-label="${esc(n.m.title)}, ${n.m.year ?? 'year unknown'}, ${f1(n.m.rating)}" transform="translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})"><path class="shade" d="M${-n.w / 2 - 1} ${n.h / 2 + 3}h${n.w + 5}v${-n.h - 1}"/><g class="card"><rect x="${-n.w / 2 - 2}" y="${-n.h / 2 - 2}" width="${n.w + 4}" height="${n.h + 4}" rx="3" fill="${colorOf(n.m.genre)}"/>${src ? `<image href="${src}" x="${-n.w / 2}" y="${-n.h / 2}" width="${n.w}" height="${n.h}" preserveAspectRatio="xMidYMid slice"/>` : ''}</g><text class="name" y="${n.h / 2 - 3}">${esc(n.m.title.length > 24 ? n.m.title.slice(0, 22).trim() + '…' : n.m.title)}</text></g>`; }).join('')}</g>
+    <g id="tags"></g><path id="pin" d="M0 0C-5 -11 -13 -16 -13 -26a13 13 0 0 1 26 0C13 -16 5 -11 0 0zM0 -31a5 5 0 1 0 .01 0z" hidden/>
     <g>${areas.map((a, i) => { const top = Math.min(...a.on.map(n => n.y - n.h / 2)); const x = a.on.reduce((s, n) => s + n.x, 0) / a.on.length; return `<text class="place" aria-label="${esc(a.name)}, ${plural(a.on.length)}" data-area="${i}" tabindex="0" role="button" x="${x.toFixed(1)}" y="${(top - 22).toFixed(1)}">${tall && a.name.length > 10 && a.name.includes(' ') ? fold(a.name).map((l, j) => `<tspan x="${x.toFixed(1)}" dy="${j ? 1 : -.5}em">${esc(l)}</tspan>`).join('') : esc(a.name)}</text>`; }).join('')}</g>
-    </g></svg><div class="zoom"><button data-zoom="1.6" aria-label="Zoom in">+</button><button data-zoom=".625" aria-label="Zoom out">−</button><button data-zoom="0" class="whole">Whole map</button></div>
-    <div class="layers" role="group" aria-label="Lines to show">${Object.entries(KINDS).map(([k, [name, c]]) => `<button data-layer="${k}" aria-pressed="${layers[k]}" style="--k:${c}">${name}</button>`).join('')}</div></div><aside class="guide" aria-live="polite"></aside></div>`;
+    </g></svg><svg class="compass" viewBox="-40 -46 80 86" aria-hidden="true"><circle r="24"/><path d="M0 -34 6 -6 34 0 6 6 0 34 -6 6 -34 0 -6 -6z"/><path class="north" d="M0 -34 6 -6H-6z"/><text y="-37">N</text></svg><div class="zoom"><button data-zoom="1.6" aria-label="Zoom in">+</button><button data-zoom=".625" aria-label="Zoom out">−</button><button data-zoom="0" class="whole">Whole map</button></div>
+    <div class="layers" role="group" aria-label="Lines to show">${Object.entries(LAYERS).map(([k, [name]]) => [k, [name, KINDS[k][1]]]).map(([k, [name, c]]) => `<button data-layer="${k}" aria-pressed="${layers[k]}" style="--k:${c}">${name}</button>`).join('')}</div></div><aside class="guide" aria-live="polite"></aside></div>`;
   if (map.cam) moveTo(map.cam); else whole();
   light();
 }
@@ -587,8 +721,10 @@ function moveTo(c) {
   map.cam = { k, x: hold(c.x, s.width, b.x, b.w), y: hold(c.y, s.height, b.y, b.h) };
   $('world').setAttribute('transform', `translate(${map.cam.x} ${map.cam.y}) scale(${k})`);
   $('map').style.setProperty('--z', k);
-  $('map').classList.toggle('near', k > (map.tall ? 1.1 : 1.45));
+  $('map').classList.toggle('near', k > 1.25);
   $('map').classList.toggle('roam', k > least * 1.02);
+  // A road shows its name once the name fits on it.
+  document.querySelectorAll('.sign').forEach(t => t.classList.toggle('fits', k * 11 / 10 >= +t.dataset.min));
 }
 // Leaves room for the buttons along the edge.
 function fitBox(b, most = 3, edge = 54) { const s = stage(), top = map.tall ? edge : 0, high = s.height - edge - top, k = Math.min(most, s.width / b.w, high / b.h); return { k, x: s.width / 2 - (b.x + b.w / 2) * k, y: top + high / 2 - (b.y + b.h / 2) * k }; }
@@ -611,53 +747,59 @@ function zoomAt(f, cx, cy) { cancelAnimationFrame(flight); const c = map.cam, k 
 const chip = t => `<button class="chip" data-thread="${esc(t.id)}" style="--k:${KINDS[t.kind][1]}">${esc(say(t))}${t.kind === 'score' ? '' : ` <small>${t.on.length}</small>`}</button>`;
 const mini = (n, why) => `<button class="mini" data-m="${map.nodes.indexOf(n)}">${thumb(n.m, 'w92') ? `<img src="${thumb(n.m, 'w92')}" alt="" loading="lazy">` : `<i style="background:${colorOf(n.m.genre)}"></i>`}<span><b>${esc(n.m.title)}</b>${why ? `<small>${esc(why)}</small>` : ''}</span><em>${f1(n.m.rating)}</em></button>`;
 const lineNames = m => { const l = links[slug(m)] || {}; return [...(l.cast || []), ...(l.directors || []), ...(l.themes || []), ...(map?.at.get(m)?.threads.map(t => t.name) || []), map?.at.get(m)?.area.name].join(' '); };
-const say = t => t.kind === 'score' ? `Top ${t.on.length}: ${t.name}` : t.name;
+const say = t => ({ theme: () => ROADS[t.name] || `${t.name} Road`, actor: () => `${t.name} Highway`, director: () => `${t.name} Avenue`, score: () => `Top ${t.on.length}: ${t.name}`, genre: () => `${t.name} Street` })[t.kind]();
+// The plain name, for lists of what movies share.
+const plainly = t => t.kind === 'score' ? say(t) : t.name;
 function light(zoom) {
   const { nodes, threads } = map, on = new Set(shown), lit = new Set(), filtered = shown.length < movies.length;
-  let strands = [], html = '';
+  let trips = [], html = '';
+  const facts = n => [n.m.year, n.m.genre].filter(Boolean).join(', ');
   if (spot?.node) {
-    const n = spot.node, near = kin(n, 12);
+    const n = spot.node, near = kin(n, 8);
     lit.add(n);
-    near.forEach(({ o, via }) => { lit.add(o); strands.push([n, o, via[0]]); });
-    const lines = n.threads.filter(t => t.kind !== 'score').sort((a, b) => b.pull - a.pull).concat(n.threads.filter(t => t.kind === 'score'));
+    near.forEach(({ o, via }) => { lit.add(o); trips.push([way(n, o), via[0]]); });
+    const lines = n.threads.filter(t => t.kind !== 'genre').sort((a, b) => (a.kind === 'score') - (b.kind === 'score') || b.pull - a.pull), home = n.road.t;
     html = `<button class="back" data-clear>Back to the map</button><div class="hero">${thumb(n.m, 'w342') ? `<img src="${thumb(n.m, 'w342')}" alt="">` : ''}<div><h2>${esc(n.m.title)}</h2><p>${[n.m.year, n.m.min && n.m.min + ' min'].filter(Boolean).join(', ')}<br>${esc(meta(n.m))}</p><strong>${f1(n.m.rating)}</strong></div></div>
-      <button class="play" data-play>See all its scores</button>${links[slug(n.m)]?.overview ? `<p>${esc(links[slug(n.m)].overview)}</p>` : ''}
-      ${lines.length ? `<h3>Lines that cross here</h3><p class="chips">${lines.map(chip).join('')}</p>` : ''}${near.length ? `<h3>Closest movies</h3>${near.slice(0, 6).map(x => mini(x.o, x.via.slice(0, 3).map(say).join(', '))).join('')}` : ''}`;
+      <p>${home ? `On <b>${esc(say(home))}</b> in ` : 'In '}<b>${esc(n.area.name)}</b>.</p><button class="play" data-play>See all its scores</button>${links[slug(n.m)]?.overview ? `<p>${esc(links[slug(n.m)].overview)}</p>` : ''}
+      ${near.length ? `<h3>Closest matches</h3>${near.slice(0, 6).map(x => mini(x.o, x.via.slice(0, 3).map(plainly).join(', '))).join('')}` : ''}${lines.length ? `<h3>Roads from here</h3><p class="chips">${lines.map(chip).join('')}</p>` : ''}`;
   } else if (spot?.thread) {
     const t = spot.thread;
     t.on.forEach(n => lit.add(n));
-    strands = t.route.map(([a, b]) => [a, b, t]);
-    html = `<button class="back" data-clear>Back to the map</button><p class="kind" style="--k:${KINDS[t.kind][1]}">${{ theme: 'Theme', actor: 'Actor', director: 'Director', score: `Felix's ${t.on.length} highest scores for` }[t.kind]}</p><h2>${esc(t.name)}</h2><p>${plural(t.on.length)} on this line, best rated first.</p>${[...t.on].sort((a, b) => t.kind === 'score' ? b.m.s[t.name] - a.m.s[t.name] : byRating(a.m, b.m)).map(n => mini(n, t.kind === 'score' ? `${n.m.s[t.name]} for ${t.name.toLowerCase()}` : [n.m.year, n.m.genre].filter(Boolean).join(', '))).join('')}`;
+    trips = drive(t).map(p => [p, t]);
+    html = `<button class="back" data-clear>Back to the map</button><h2>${esc(say(t))}</h2><p class="kind" style="--k:${KINDS[t.kind][1]}">${{ theme: `Theme: ${t.name.toLowerCase()}`, actor: `Movies with ${t.name}`, director: `Movies directed by ${t.name}`, score: `Felix's highest scores for ${t.name.toLowerCase()}`, genre: `Genre: ${t.name.toLowerCase()}` }[t.kind].replace(/./, c => c.toUpperCase())}</p><p>${plural(t.on.length)}, best rated first.</p>${[...t.on].sort((a, b) => t.kind === 'score' ? b.m.s[t.name] - a.m.s[t.name] : byRating(a.m, b.m)).map(n => mini(n, t.kind === 'score' ? `${n.m.s[t.name]} for ${t.name.toLowerCase()}` : `${facts(n)}, in ${n.area.name}`)).join('')}`;
   } else if (spot?.area) {
-    const a = spot.area, count = t => t.on.filter(n => n.area === a).length;
+    const a = spot.area;
     a.on.forEach(n => lit.add(n));
-    const top = threads.filter(t => t.kind !== 'score' && count(t) > 1).sort((p, q) => count(q) * q.pull - count(p) * p.pull).slice(0, 10);
-    strands = top.flatMap(t => route(t.on.filter(n => n.area === a)).map(([p, q]) => [p, q, t]));
-    html = `<button class="back" data-clear>Back to the map</button><h2>${esc(a.name)}</h2><p>${plural(a.on.length)} here, best rated first.</p>${top.length ? `<h3>Lines through this area</h3><p class="chips">${top.map(chip).join('')}</p>` : ''}<h3>Movies</h3>${[...a.on].sort((p, q) => byRating(p.m, q.m)).map(n => mini(n, [n.m.year, n.m.genre].filter(Boolean).join(', '))).join('')}`;
+    html = `<button class="back" data-clear>Back to the map</button><h2>${esc(a.name)}</h2><p>${plural(a.on.length)} on ${a.roads.length} road${a.roads.length === 1 ? '' : 's'}.</p>${a.roads.map(o => `<h3>${o.t ? `<button class="link" data-thread="${esc(o.t.id)}">${esc(say(o.t))}</button>` : 'Side street'}</h3>${o.on.map(n => mini(n, facts(n))).join('')}`).join('')}`;
   } else if (filtered && on.size) {
     const hits = nodes.filter(n => on.has(n.m)).sort((a, b) => byRating(a.m, b.m));
-    html = `<h2>${plural(hits.length)} found</h2><p>They are the bright ones on the map.</p>${hits.map(n => mini(n, [n.m.year, n.m.genre].filter(Boolean).join(', '))).join('')}`;
+    html = `<h2>${plural(hits.length)} found</h2><p>They are the bright ones on the map.</p>${hits.map(n => mini(n, facts(n))).join('')}`;
   } else {
     const best = (kind, c) => threads.filter(t => t.kind === kind).sort((a, b) => b.on.length - a.on.length || a.name.localeCompare(b.name)).slice(0, c);
-    html = `<h2>Find your next movie</h2><p>Movies that have a lot in common sit close together. Bigger posters are the ones Felix rates higher.</p><p>Pick an area, a poster or a line to follow.</p>${Object.keys(KINDS).map(k => { const l = best(k, k === 'theme' ? 12 : k === 'score' ? 9 : 7); return l.length ? `<h3>${KINDS[k][0]}</h3><p class="chips">${l.map(chip).join('')}</p>` : ''; }).join('')}`;
+    html = `<h2>Find your next movie</h2><p>Movies on the same road have something in common: a theme, an actor or a director. Bigger posters are the ones Felix rates higher.</p><p>Pick a neighborhood, a road or a poster.</p>${['theme', 'actor', 'director', 'score'].map(k => { const l = best(k, k === 'theme' ? 12 : k === 'score' ? 9 : 7); return l.length ? `<h3>${{ theme: 'Theme roads', actor: 'Actor highways', director: 'Director avenues', score: 'Top scores' }[k]}</h3><p class="chips">${l.map(chip).join('')}</p>` : ''; }).join('')}`;
   }
-  // At rest the web shows the lines with several movies on them.
-  $('web').innerHTML = Object.keys(KINDS).filter(k => layers[k]).map(k => threads.filter(t => t.kind === k && t.on.length > (k === 'actor' ? 2 : 1)).map(t => { const d = t.route.map(([a, b]) => strand(a, b)).join(''); return `<g data-thread="${esc(t.id)}" style="stroke:${KINDS[k][1]}"><path d="${d}"/><path class="reach" d="${d}"/></g>`; }).join('')).join('');
-  $('lit').innerHTML = strands.map(([a, b, t]) => { const d = strand(a, b); return `<g data-thread="${esc(t.id)}" style="stroke:${KINDS[t.kind][1]}"><path class="glow" d="${d}"/><path d="${d}"/></g>`; }).join('');
-  // Each line's name goes on its longest strand, where it covers no poster or other name.
-  const named = new Map(), z = zoom || map.cam.k, taken = [...lit].map(n => [n.x, n.y + 7 / z, n.w / 2, n.h / 2 + 8 / z]);
-  if (!spot?.thread) strands.forEach(([a, b, t]) => { if (!named.has(t) || dist(a, b) > dist(...named.get(t))) named.set(t, [a, b]); });
-  $('tags').innerHTML = [...named].map(([t, [a, b]]) => {
-    const half = say(t).length * 3.6 / z, tallness = 9 / z, bend = { x: (a.x + b.x) / 2 - (b.y - a.y) * .08, y: (a.y + b.y) / 2 + (b.x - a.x) * .08 };
-    const spots = [.5, .6, .4, .7, .3, .8, .2].map(u => ['x', 'y'].map(c => (1 - u) ** 2 * a[c] + 2 * u * (1 - u) * bend[c] + u * u * b[c]));
-    const free = spots.find(([x, y]) => taken.every(([p, q, w, h]) => Math.abs(p - x) > w + half || Math.abs(q - y) > h + tallness));
+  // The highways, with their names where there is room.
+  const big = Object.keys(LAYERS).filter(k => layers[k]).flatMap(k => threads.filter(t => t.kind === k && t.on.length >= LAYERS[k][1])), z = zoom || map.cam.k;
+  const lay = (t, d) => `<g class="highway" data-thread="${esc(t.id)}" style="--k:${KINDS[t.kind][2]}"><path class="casing" d="${d}"/><path class="paved" d="${d}"/></g>`;
+  $('web').innerHTML = big.map(t => lay(t, drive(t).map(street).join(''))).join('');
+  $('lit').innerHTML = trips.map(([p, t]) => lay(t, street(p))).join('');
+  // Each road's name goes where it covers no poster and no other name.
+  const named = new Map(), taken = nodes.filter(n => !spot || lit.has(n)).map(n => [n.x, n.y, n.w / 2, n.h / 2]).concat([...document.querySelectorAll('.place')].map(p => [+p.getAttribute('x'), +p.getAttribute('y') - 5 / z, p.textContent.length * 5.6 / z, 10 / z]));
+  (spot ? trips : big.flatMap(t => drive(t).map(p => [p, t]))).forEach(([p, t]) => named.set(t, [...(named.get(t) || []), p]));
+  $('tags').innerHTML = [...named].map(([t, ways]) => {
+    const half = (say(t).length * 3.1 + 7) / z, tallness = 9 / z;
+    const free = ways.sort((a, b) => dist(b[0], b.at(-1)) - dist(a[0], a.at(-1))).slice(0, 6).flatMap(p => [.5, .4, .6, .3, .7, .2, .8].map(u => along(p, u))).find(c => c.x - half > map.box.x + 12 && c.x + half < map.box.x + map.box.w - 12 && taken.every(([p, q, w, h]) => Math.abs(p - c.x) > w + half || Math.abs(q - c.y) > h + tallness));
     if (!free) return '';
-    taken.push([...free, half, tallness]);
-    return `<text class="tag" data-thread="${esc(t.id)}" style="--k:${KINDS[t.kind][1]}" x="${free[0].toFixed(1)}" y="${free[1].toFixed(1)}">${esc(say(t))}</text>`;
+    taken.push([free.x, free.y, half, tallness]);
+    return `<g class="tag" data-thread="${esc(t.id)}" style="--k:${KINDS[t.kind][2]}"><rect x="${free.x - half}" y="${free.y - tallness}" width="${half * 2}" height="${tallness * 2}" rx="${4 / z}"/><text x="${free.x.toFixed(1)}" y="${free.y.toFixed(1)}" style="font-size:${12.5 / z}px">${esc(say(t))}</text></g>`;
   }).join('');
+  const pin = $('pin'), n = spot?.node;
+  pin.toggleAttribute('hidden', !n);
+  if (n) pin.setAttribute('transform', `translate(${n.x} ${n.y - n.h * .625 + 4}) scale(${1 / z})`);
   $('map').classList.toggle('focus', !!spot);
   $('map').classList.toggle('sift', !spot && filtered);
   document.querySelectorAll('.stop').forEach((g, i) => { const n = nodes[i]; g.classList.toggle('dim', spot ? !lit.has(n) : filtered && !on.has(n.m)); g.classList.toggle('here', spot?.node === n); });
+  document.querySelectorAll('.road').forEach((g, i) => { const o = map.areas.flatMap(a => a.roads)[i]; g.classList.toggle('here', !!spot?.thread && o.t === spot.thread); });
   document.querySelectorAll('.area, .place').forEach(p => { const a = map.areas[p.dataset.area]; p.classList.toggle('here', spot?.area === a); p.classList.toggle('off', !!spot?.area && spot.area !== a); });
   document.querySelector('.guide').innerHTML = html;
   document.querySelector('.guide').scrollTop = 0;
@@ -665,7 +807,7 @@ function light(zoom) {
 }
 function go(to, move = true) {
   spot = to;
-  const aim = to?.area ? fitBox(bounds(to.area.on, 34)) : to?.thread ? fitBox(bounds(to.thread.on, 50), 1.8) : to?.node ? fitBox(bounds([to.node, ...kin(to.node, 12).map(x => x.o)], 40), 2) : null;
+  const aim = to?.area ? fitBox(bounds(to.area.on, 34)) : to?.thread ? fitBox(bounds(to.thread.on, 50), 1.8) : to?.node ? fitBox(bounds([to.node, ...kin(to.node, 8).map(x => x.o)], 40), 2) : null;
   light(aim?.k);
   if (move) aim ? fly(aim) : whole(true);
 }
@@ -761,7 +903,7 @@ $('v-map').addEventListener('click', () => { view = 'map'; draw(); });
 $('genres').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { genre = genre === b.dataset.g ? '' : b.dataset.g; draw(); } });
 // The icons' names, shown on hover and keyboard focus.
 const tip = e => {
-  const b = e.target.closest('#genres button, .stop, #web g, #lit g');
+  const b = e.target.closest('#genres button, .stop, .highway, .road[data-thread]');
   $('tip').hidden = !b;
   if (!b) return;
   const at = b.getBoundingClientRect();

@@ -7,4 +7,4 @@ A stack of DVDs showing my movie list: https://phil13fh.github.io/favorite_movie
 - `helper/publish_movies.py` runs on the Mac and uploads the workbook when it changes.
 - `posters.json` holds the poster found for each movie on TMDB. The API key stays on the Mac and must never be added here.
 
-The Map tab groups movies by the themes, actors and directors they share. That data is in `links.json`, which the helper collects from TMDB. The areas and themes are listed in `AREAS` and `THEMES` in `index.html`.
+The Map tab groups movies by the themes, actors and directors they share. That data is in `links.json`, which the helper collects from TMDB. The neighborhoods, themes and road names are listed in `AREAS`, `THEMES` and `ROADS` in `index.html`.

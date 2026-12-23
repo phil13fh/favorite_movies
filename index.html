@@ -459,6 +459,7 @@ const AREAS = [
 const KINDS = { theme: ['Themes', '#3fd6c4', '#0b8d80'], actor: ['Actors', '#ffb02e', '#f0a01c'], director: ['Directors', '#ff5a3c', '#dc4a2e'], score: ['Top scores', '#c9a2ff', '#7b52c7'], genre: ['Genres', '#d8cfb8', '#75684f'], local: ['Local roads', '#3fd6c4', '#0b8d80'] };
 // Roads that Felix laid out by hand: neighborhood, road name, its movies, and the kind of movie that joins it later.
 // A road with side: true is the vertical street at the right end of its neighborhood, one for each neighborhood at most.
+// A road with low: true takes the bottom street, and the other roads share the top one.
 // A road with loop: true is a dead end with a round turnaround, and has the neighborhood's bottom street to itself.
 const PLANNED = {
   'The Frontier': {
@@ -471,6 +472,10 @@ const PLANNED = {
     'Con Connection': { movies: ['O Brother, Where Art Thou?', 'The Big Short'], like: 'theme:Con artists' },
     'Greedy Grotto': { movies: ['There Will Be Blood', 'American Psycho', 'Joker'], like: 'theme:Greed' },
     'Drama Drive': { movies: ['12 Angry Men', 'Blood Diamond', 'Behemoth', 'Silence'], like: 'genre:Drama' }
+  },
+  'The Mind Maze': {
+    'Trapped St.': { movies: ['Get Out', 'The Cube'], like: 'theme:Trapped' },
+    'High BPM': { movies: ['Fight Club', 'The Endless', 'The Platform', 'Vivarium', 'Blink Twice'], like: 'genre:Thriller', low: true }
   },
   "Lovers' Lane": {
     'Splitsville': { movies: ['The Great Gatsby', 'Marriage Story', 'Crazy, Stupid Love'], like: 'theme:Marriage trouble' },
@@ -515,12 +520,12 @@ const SLOT = 68, ROW = 224, SIDE = 13, GAP = 64, BAND = 84, LOOP = 24;
 function pave(area, threads) {
   let left = [...area.on];
   const roads = [], open = threads.filter(t => t.kind !== 'score');
-  const planned = Object.entries(PLANNED[area.name] || {}).map(([name, p]) => ({ on: left.filter(n => p.movies.some(t => key(t) === key(n.m.title))), like: threads.filter(t => [p.like].flat().includes(t.id)), name, side: p.side, loop: p.loop }));
+  const planned = Object.entries(PLANNED[area.name] || {}).map(([name, p]) => ({ on: left.filter(n => p.movies.some(t => key(t) === key(n.m.title))), like: threads.filter(t => [p.like].flat().includes(t.id)), name, side: p.side, loop: p.loop, low: p.low }));
   left = left.filter(n => !planned.some(p => p.on.includes(n)));
   planned.forEach(p => {
     const more = left.filter(n => p.like.some(t => t.on.includes(n))), on = [...p.on, ...more].sort((a, b) => byRating(a.m, b.m));
     left = left.filter(n => !more.includes(n));
-    if (on.length) roads.push({ t: { id: `local:${area.name}/${p.name}`, kind: 'local', name: p.name, area, like: p.like, on, pull: 0 }, on, fixed: true, side: p.side, loop: p.loop });
+    if (on.length) roads.push({ t: { id: `local:${area.name}/${p.name}`, kind: 'local', name: p.name, area, like: p.like, on, pull: 0 }, on, fixed: true, side: p.side, loop: p.loop, low: p.low });
   });
   while (left.length) {
     let best = null, most = 0;
@@ -559,6 +564,7 @@ function pave(area, threads) {
   const used = l => l.reduce((n, o) => n + o.len + 30, -30);
   across.sort((a, b) => b.len - a.len).forEach(o => area.rows.reduce((a, b) => used(b) < used(a) ? b : a).push(o));
   if (area.loop) area.rows = [area.rows.flat(), [area.loop]];
+  else if (across.some(o => o.low)) area.rows = [area.rows.flat().filter(o => !o.low), across.filter(o => o.low)].filter(l => l.length);
   area.inner = Math.max(...area.rows.map(used)); area.roads = roads;
   // A side road needs room for posters on its left, and on its right for the rest.
   area.w = area.inner + (area.side ? 150 + Math.max(0, Math.ceil((area.side.on.length - 4) / 2)) * SLOT : 0);

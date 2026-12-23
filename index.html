@@ -419,8 +419,8 @@ const markGenre = () => document.querySelectorAll('#genres button').forEach(b =>
 
 function start(book) {
   ({ movies, weights } = build(book));
-  const top = [...movies].sort(byRating)[0], hours = Math.round(movies.reduce((a, m) => a + (m.min || 0), 0) / 60);
-  $('intro').innerHTML = top ? `<b>${plural(movies.length)}</b>, about ${hours} hours of watching. <b>${esc(top.title)}</b> is on top with ${f1(top.rating)}.` : 'The list is empty.';
+  const hours = Math.round(movies.reduce((a, m) => a + (m.min || 0), 0) / 60);
+  $('intro').innerHTML = movies.length ? `<b>${plural(movies.length)}</b>, about ${hours} hours of watching.` : 'The list is empty.';
   if (book.modified) $('when').textContent = `List last changed ${new Date(book.modified).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}.`;
   $('sort').innerHTML = [['rating', 'Rating'], ['title', 'Title'], ['year', 'Year'], ['length', 'Length'], ['genre', 'Genre']].map(([v, t]) => `<option value="${v}">${t}</option>`).join('') + `<optgroup label="One score">${weights.map(([k]) => `<option value="${esc('c:' + k)}">${esc(k)}</option>`).join('')}</optgroup>`;
   const saved = store.get();

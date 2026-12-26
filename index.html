@@ -437,7 +437,7 @@ const THEMES = {
 };
 // What each theme's road is called. A theme without a name here gets "Road" after it.
 const ROADS = {
-  'Revenge': 'Revenge Road', 'Survival': 'Survival', 'Serial killers': 'Serial Killer Street', 'Hitmen': 'Hitman Way', 'Gangsters': 'Gangster Boulevard', 'Heists': 'Heist Street', 'Con artists': 'Con Artists', 'Spies': 'Spy Street', 'Detectives': 'Detective Drive', 'Vanishings': 'Vanishings', 'Dystopias': 'Dystopias', 'Zombies': 'Zombies', 'Aliens': 'Alien Avenue', 'Space travel': 'Rocket Road', 'Time travel and loops': 'Time Loop', 'Lost memories': 'Memory Lane', 'Paranoia': 'Paranoia Place', 'Trapped': 'Trapped', 'Monsters': 'Monster Mile', 'Cults and faith': 'Church Street', 'Coming of age': 'Schoolhouse Road', 'Parents and children': 'Family Circle', 'Marriage trouble': 'Marriage Trouble', 'Friendship': 'Friendship Way', 'Grief': 'Weeping Willow Lane', 'True stories': 'True Stories', 'World War II': 'World War II', 'Vietnam War': 'Vietnam War', 'Dictators': 'Dictators', 'Race in America': 'Justice Avenue', 'Greed': 'Greed', 'Satire': 'Satire', 'Buddy comedies': 'Buddy Boulevard', 'Martial arts': 'Kung Fu Alley', 'Superheroes': 'Superhero Highway', 'Showbiz': 'Showbiz', 'Reporters': 'Press Row', 'Addiction': 'Last Call Lane', 'Animated': 'Cartoon Court', 'Musicals': 'Broadway', 'New York': 'New York Avenue', 'Los Angeles': 'Los Angeles Boulevard', 'London': 'London', 'South Korea': 'Seoul Street', 'The 1970s': 'Seventies Street', 'The 1980s': 'Eighties Avenue', 'Snowbound': 'Snowbound Pass', 'Wild animals': 'Wildlife Way'
+  'Revenge': 'Revenge Road', 'Survival': 'Survival', 'Serial killers': 'Serial Killer Street', 'Hitmen': 'Hitman Way', 'Gangsters': 'Gangster Boulevard', 'Heists': 'Heist Street', 'Con artists': 'Con Artists', 'Spies': 'Spies', 'Detectives': 'Detective Drive', 'Vanishings': 'Vanishings', 'Dystopias': 'Dystopias', 'Zombies': 'Zombies', 'Aliens': 'Alien Avenue', 'Space travel': 'Rocket Road', 'Time travel and loops': 'Time Loop', 'Lost memories': 'Memory Lane', 'Paranoia': 'Paranoia Place', 'Trapped': 'Trapped', 'Monsters': 'Monster Mile', 'Cults and faith': 'Church Street', 'Coming of age': 'Schoolhouse Road', 'Parents and children': 'Family Circle', 'Marriage trouble': 'Marriage Trouble', 'Friendship': 'Friendship Way', 'Grief': 'Weeping Willow Lane', 'True stories': 'True Stories', 'World War II': 'World War II', 'Vietnam War': 'Vietnam War', 'Dictators': 'Dictators', 'Race in America': 'Race in America', 'Greed': 'Greed', 'Satire': 'Satire', 'Buddy comedies': 'Buddy Boulevard', 'Martial arts': 'Martial Arts', 'Superheroes': 'Superhero Highway', 'Showbiz': 'Showbiz', 'Reporters': 'Press Row', 'Addiction': 'Last Call Lane', 'Animated': 'Cartoon Court', 'Musicals': 'Broadway', 'New York': 'New York Avenue', 'Los Angeles': 'Los Angeles Boulevard', 'London': 'London', 'South Korea': 'Seoul Street', 'The 1970s': 'Seventies Street', 'The 1980s': 'Eighties Avenue', 'Snowbound': 'Snowbound Pass', 'Wild animals': 'Wildlife Way'
 };
 // The map's areas: name, hue, rough position, and what pulls a movie there (TMDB keywords, then the workbook's genres).
 const AREAS = [
@@ -461,7 +461,7 @@ const KINDS = { theme: ['Themes', '#3fd6c4', '#0b8d80'], actor: ['Actors', '#ffb
 // A road with side: true is the vertical street at the right end of its neighborhood, one for each neighborhood at most.
 // A road with low: true takes the bottom street, and the other roads share the top one.
 // A road with after: 'Neighborhood' comes down the avenue to the right of that neighborhood, in the band above, and bends into its own street.
-// It is part of the highway it names with highway: 'actor:X', and the other highways keep off the avenue.
+// It is part of the highway it names with highway: 'actor:X', and the avenue only shows that name.
 // A road with loop: true is a dead end with a round turnaround, and has the neighborhood's bottom street to itself.
 const PLANNED = {
   'The Frontier': {
@@ -474,6 +474,10 @@ const PLANNED = {
     'Con Connection': { movies: ['O Brother, Where Art Thou?', 'The Big Short'], like: 'theme:Con artists' },
     'Greedy Grotto': { movies: ['There Will Be Blood', 'American Psycho', 'Joker'], like: 'theme:Greed' },
     'Drama Drive': { movies: ['12 Angry Men', 'Blood Diamond', 'Behemoth', 'Silence'], like: 'genre:Drama' }
+  },
+  'Action Alley': {
+    'Kung Fu Road': { movies: ['Everything Everywhere All At Once', 'Ip Man', 'Oldboy', 'Freaky Tales', 'Drunken Master', 'John Wick 3', 'One Battle After Another', 'Green Room'], like: ['theme:Martial arts', 'theme:Race in America'] },
+    'Action Avenue': { movies: ['Tenet', 'Bullet Train', 'The American', 'Deadpool', 'Inception', 'Kingsman: The Secret Service', 'Uncut Gems', 'Guns Akimbo', 'Run Lola Run', '1917'], like: ['theme:Hitmen', 'theme:Spies', 'genre:Action'], low: true }
   },
   'Comedy Row': {
     'Satire Street': { movies: ['Hot Fuzz', 'Office Space', 'Borat', 'Barbie', '21 Jump Street', 'American Fiction', 'Beau is Afraid', 'Sorry to Bother You'], like: 'theme:Satire', low: true },
@@ -680,8 +684,8 @@ function network(bands) {
 }
 function path(a, b, thread) {
   const { spots } = map.net, find = n => spots.get(`${Math.round(n.door.x)},${Math.round(n.door.y)}`), s = find(a), t = find(b), best = new Map(), open = [{ p: s, k: 0, flat: true, e: null, prev: null }];
-  // A highway likes its own road. Others pay a lot for its avenue, and a little for roads that are taken.
-  const toll = e => e.own?.id === thread.id ? .15 : e.own && !e.own.shared ? 5 : e.used ? 1.2 : 1;
+  // A highway likes its own road. Others pay more for its avenue, and a little for roads that are taken.
+  const toll = e => e.own?.id === thread.id ? .15 : e.own && !e.own.shared ? 1.4 : e.used ? 1.2 : 1;
   while (open.length) {
     let i = 0;
     for (let j = 1; j < open.length; j++) if (open[j].k < open[i].k) i = j;

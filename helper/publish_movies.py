@@ -79,7 +79,10 @@ def read_when_saved(path):
 
 
 def movie_list(data):
-    """Return (title, year, minutes) for each row of the Movie List tab."""
+    """Return (title, year, minutes) for each movie in the workbook.
+
+    A movie that is only on the Rating tab so far has no year or minutes.
+    """
     m = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
     rid = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
     with zipfile.ZipFile(io.BytesIO(data)) as z:
@@ -91,21 +94,27 @@ def movie_list(data):
 
         strings = [text(s) for s in xml("xl/sharedStrings.xml")] if "xl/sharedStrings.xml" in z.namelist() else []
         targets = {r.get("Id"): r.get("Target") for r in xml("xl/_rels/workbook.xml.rels")}
-        sheet = next(s for s in xml("xl/workbook.xml").iter(f"{m}sheet") if s.get("name") == "Movie List")
-        target = targets[sheet.get(rid)]
-        rows = []
-        for row in xml(target[1:] if target.startswith("/") else "xl/" + target).iter(f"{m}row"):
-            cells = {}
-            for c in row.findall(f"{m}c"):
-                value, kind = c.findtext(f"{m}v"), c.get("t")
-                if kind == "s" and value:
-                    value = strings[int(value)]
-                elif kind == "inlineStr":
-                    value = text(c.find(f"{m}is"))
-                cells[re.sub(r"\d", "", c.get("r"))] = value
-            rows.append(cells)
+        sheets = {s.get("name"): targets[s.get(rid)] for s in xml("xl/workbook.xml").iter(f"{m}sheet")}
 
-    head = {str(v).strip(): col for col, v in rows[0].items()}
+        def table(tab):
+            """Return the tab's rows as dictionaries, using the row with the Title column as the headings."""
+            target, head, rows = sheets[tab], None, []
+            for row in xml(target[1:] if target.startswith("/") else "xl/" + target).iter(f"{m}row"):
+                cells = {}
+                for c in row.findall(f"{m}c"):
+                    value, kind = c.findtext(f"{m}v"), c.get("t")
+                    if kind == "s" and value:
+                        value = strings[int(value)]
+                    elif kind == "inlineStr":
+                        value = text(c.find(f"{m}is"))
+                    cells[re.sub(r"\d", "", c.get("r"))] = value
+                if head:
+                    rows.append({name: cells.get(col) for col, name in head.items()})
+                elif "Title" in (names := {col: str(v or "").strip() for col, v in cells.items()}).values():
+                    head = names
+            return rows
+
+        listed, rated = table("Movie List"), table("Rating")
 
     def number(value):
         try:
@@ -113,10 +122,11 @@ def movie_list(data):
         except (TypeError, ValueError):
             return None
 
-    for row in rows[1:]:
-        title = str(row.get(head["Title"]) or "").strip()
+    names = {str(row["Title"] or "").strip().lower() for row in listed}
+    for row in listed + [{"Title": row["Title"]} for row in rated if str(row["Title"] or "").strip().lower() not in names]:
+        title = str(row["Title"] or "").strip()
         if title:
-            yield title, number(row.get(head["Year"])), number(row.get(head["Length (min)"]))
+            yield title, number(row.get("Year")), number(row.get("Length (min)"))
 
 
 def plain(title):
@@ -149,6 +159,8 @@ def find_movie(title, year, minutes, key):
         # A close running time confirms the match, which matters for titles such as "It" or "Alone".
         if gap is not None and gap <= 5:
             return movie, None if found[movie_id][0] == 1 else f"title is {movie['title']!r}"
+        if minutes is None and found[movie_id][0] == 1:
+            return movie, None if year else f"only on the Rating tab, so matched by title: {movie['title']!r}, {movie.get('release_date') or 'no date'}"
         best = best or (movie, f"{movie['title']!r}, {movie.get('release_date') or 'no date'}: running time {movie.get('runtime') or 'unknown'}, workbook has {minutes}")
     return best or (None, "nothing found")
 
@@ -211,6 +223,7 @@ def update_links(posters, key, known):
                 "writers": crew("Writer", "Screenplay", "Story", "Novel", "Author"),
                 "music": crew("Original Music Composer"),
                 "camera": crew("Director of Photography"),
+                "genres": [g["name"] for g in movie.get("genres") or []],
                 "themes": [k["name"] for k in movie["keywords"]["keywords"]],
                 "series": (movie.get("belongs_to_collection") or {}).get("name"),
                 "countries": movie.get("origin_country") or [],

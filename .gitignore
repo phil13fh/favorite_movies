@@ -1,1 +1,3 @@
 tmdb-key.txt
+__pycache__/
+node_modules/

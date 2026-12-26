@@ -100,7 +100,7 @@ section h2 span{font:500 15px/1.2 Barlow,system-ui,sans-serif;color:var(--soft)}
 .parks{pointer-events:none}.parks path,.parks circle{fill:#c3ecc9}.parks .trees{fill:#7cc58e}
 .casing,.paved{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .street{pointer-events:none}.street.casing{stroke:#c5cad1;stroke-width:27}.street.paved{stroke:#fff;stroke-width:24.5}
-.road{cursor:pointer}.road .paved{stroke:#fff;stroke-width:24.5;stroke-linecap:butt}.road .casing{stroke:#eeb33a;stroke-width:27;stroke-linecap:butt}.road.main .paved{stroke:#fde293}.road:hover .paved{stroke:#e8f0fe}.road.main:hover .paved{stroke:#fbc94a}.road.here .paved,.road.main.here .paved{stroke:#8ab4f8}
+.road{cursor:pointer}.road .paved{stroke:#fff;stroke-width:24.5;stroke-linecap:butt}.road .casing{stroke:#eeb33a;stroke-width:27;stroke-linecap:butt}.road.main .paved{stroke:#fde293}.calm .road.main .casing{stroke:#c5cad1}.calm .road.main .paved{stroke:#fff}.road:hover .paved,.calm .road.main:hover .paved{stroke:#e8f0fe}.road.main:hover .paved{stroke:#fbc94a}.road.here .paved,.road.main.here .paved,.calm .road.main.here .paved{stroke:#8ab4f8}
 .crossing{fill:none;stroke:#dadce0;stroke-width:9;stroke-dasharray:3 2.5;pointer-events:none}.highway{cursor:pointer}.highway .casing{stroke:#eeb33a;stroke-width:20.5}.highway .paved{stroke:#fde293;stroke-width:17.5}
 #web .highway:hover .paved{stroke:#fbc94a}#lit .paved{stroke:#5b9bff}#lit .casing{stroke:#1967d2}
 #map:not(.focus) #web .highway{pointer-events:auto}
@@ -936,6 +936,8 @@ function light(zoom) {
   $('limits').setAttribute('d', spot?.area ? map.borders.filter(b => b.n.area === spot.area).map(b => `M${pt(b.p)}L${pt(b.q)}`).join('') : '');
   if (document.activeElement !== $('find')) $('find').value = $('q').value;
   $('map').classList.toggle('focus', !!spot);
+  // With the actor highways off, a road that is part of one looks like any other street.
+  $('map').classList.toggle('calm', !layers.actor);
   moveTo(map.cam);
   $('map').classList.toggle('sift', !spot && filtered);
   document.querySelectorAll('.stop').forEach((g, i) => { const n = nodes[i]; g.classList.toggle('dim', spot ? !lit.has(n) : filtered && !on.has(n.m)); g.classList.toggle('here', spot?.node === n); });

@@ -1121,6 +1121,9 @@ function start(book) {
   movies.forEach(m => m.genre && (n[m.genre] = (n[m.genre] || 0) + 1));
   tiles = Object.keys(n).sort((a, b) => n[b] - n[a] || a.localeCompare(b)).map(g => `<button data-g="${esc(g)}" aria-label="${esc(g)}" style="--c:${colorOf(g)}">${ICONS[g] ? `<svg viewBox="-1.5 -1.5 27 27" aria-hidden="true"><path d="${ICONS[g]}"/></svg>` : esc(g)}</button>`);
   layLegend();
+  // Someone may have opened the map before the list arrived, so it's drawn again.
+  map = null;
+  $('out').textContent = '';
   draw();
 }
 

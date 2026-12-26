@@ -39,12 +39,16 @@ await new Promise(ready => server.listen(0, ready));
 const site = `http://localhost:${server.address().port}`, browser = await chromium.launch(), before = {};
 let failed = false;
 
-async function check(add, [width, height]) {
+async function check(add, [width, height], slow) {
   const page = await browser.newPage({ viewport: { width, height } }), problems = [];
   page.on('pageerror', e => problems.push(`error: ${e.message}`));
   await page.route('**/*', route => route.request().url().startsWith(site) ? route.continue() : route.abort());
+  // Someone can press Map before the list has arrived.
+  if (slow) await page.route('**/movies.xlsx', async route => { await new Promise(done => setTimeout(done, 800)); await route.continue(); });
   await page.goto(`${site}/?add=${add}`);
+  if (!slow) await page.waitForSelector('.dvd');
   await page.click('#v-map');
+  await page.waitForFunction(() => /\d/.test(document.querySelector('#n').textContent) && !/^(All )?0 /.test(document.querySelector('#n').textContent));
   await page.waitForSelector('#map');
   const seen = await page.evaluate(() => {
     const { nodes, areas, box } = window.theMap, overlaps = [];
@@ -62,12 +66,13 @@ async function check(add, [width, height]) {
   if (seen.longest > 13) problems.push(`a road has ${seen.longest} movies`);
   if (seen.shape > 2 || seen.shape < .35) problems.push(`the map is ${seen.shape.toFixed(2)} times as wide as it is high`);
   failed ||= problems.length > 0;
-  console.log(`${problems.length ? 'FAIL' : 'ok  '} ${add} added, ${width}px wide: ${seen.total} movies, longest road ${seen.longest}, shape ${seen.shape.toFixed(2)}`, ...problems.map(p => `\n     ${p}`));
+  console.log(`${problems.length ? 'FAIL' : 'ok  '} ${add} added${slow ? ', slow download' : ''}, ${width}px wide: ${seen.total} movies, longest road ${seen.longest}, shape ${seen.shape.toFixed(2)}`, ...problems.map(p => `\n     ${p}`));
   await page.close();
 }
 
 const sizes = [[1440, 900], [390, 844]];
 for (const add of [0, 1, 5, 25, 75, 175, 400]) await Promise.all(sizes.map(size => check(add, size)));
+await Promise.all(sizes.map(size => check(0, size, true)));
 await browser.close();
 server.close();
 process.exit(failed ? 1 : 0);
